@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import DropMark from './DropMark';
 
 /**
- * الدائرة المركزية في الشريط العلوي: شعار قطرة حياة الأصلي وحده،
- * تحيط به حلقات معدنية (ذهبي/فضي/أخضر) تدور بنعومة في ثلاثة أبعاد مع لمعة ضوئية.
+ * الدائرة المركزية في الشريط العلوي: شعار SD GENESIS الأصلي (دون إعادة رسم أو تغيير ألوان؛
+ * قُصّ فقط ليتوسط الدائرة على خلفيته السوداء الأصلية)، تحيط به حلقات معدنية
+ * (ذهبي/فضي/أخضر) تدور بنعومة في ثلاثة أبعاد مع لمعة ضوئية.
  * كل الحركة transform/opacity فقط (على كرت الشاشة) لأداء ثابت على الجوال.
  */
 export default function BrandOrb() {
@@ -15,7 +15,8 @@ export default function BrandOrb() {
       <span aria-hidden className="qh-orb__ring qh-orb__ring--tilt-b" />
       <span aria-hidden className="qh-orb__sheen" />
       <span className="qh-orb__core">
-        <DropMark size={24} label="قطرة حياة" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/sd-genesis-orb.png" alt="SD GENESIS" width={192} height={192} decoding="async" />
       </span>
     </Link>
   );

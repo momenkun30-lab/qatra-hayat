@@ -234,16 +234,14 @@
   .qh-topbar .qh-wm [data-brand-drop] svg { width: 26px; height: 32.5px; }
   .qh-topbar .qh-wm__name { font-size: 18px; }
   .qh-topbar .qh-wm__sub { font-size: 8.5px; letter-spacing: 0.16em; }
-  .qh-orb { --orb: 54px; }
-  .qh-orb__core svg { width: 21px; height: 26px; }
+  .qh-orb { --orb: 56px; }
 }
 /* الشاشات الصغيرة جداً (أقل من 360px) */
 @media (max-width: 359px) {
   .qh-topbar .container-qh { padding-inline: 12px; }
   .qh-topbar .qh-wm [data-brand-drop] svg { width: 22px; height: 27.5px; }
   .qh-topbar .qh-wm__name { font-size: 16px; }
-  .qh-orb { --orb: 44px; }
-  .qh-orb__core svg { width: 17px; height: 21px; }
+  .qh-orb { --orb: 46px; }
   .qh-burger { width: 42px; height: 42px; }
 }
 .qh-orb:focus-visible { outline: 2px solid #fcd350; outline-offset: 4px; }
@@ -278,8 +276,9 @@
 }
 .qh-orb__core {
   position: relative;
-  width: calc(var(--orb) - 22px);
-  height: calc(var(--orb) - 22px);
+  width: calc(var(--orb) - 16px);
+  height: calc(var(--orb) - 16px);
+  overflow: hidden;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -291,7 +290,10 @@
     0 6px 16px -6px rgba(0, 0, 0, 0.95);
   transform: translateZ(1px);
 }
-.qh-orb__core svg { display: block; filter: drop-shadow(0 2px 4px rgba(200, 30, 58, 0.45)); }
+.qh-orb__core img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+@media (min-width: 640px) {
+  .qh-orb { --orb: 66px; }
+}
 @keyframes qh-spin { to { transform: rotate(360deg); } }
 @keyframes qh-gyro-a {
   from { transform: rotate3d(1, 0.35, 0, 0deg); }
