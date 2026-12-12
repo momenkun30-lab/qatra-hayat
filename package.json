@@ -1,0 +1,34 @@
+{
+  "name": "qatra-hayat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "قطرة حياة — المنصة السودانية للتبرع بالدم | SD Genesis",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --import tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "mongoose": "^8.9.0",
+    "next": "^15.5.7",
+    "next-auth": "^4.24.11",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,120 @@
+import Link from 'next/link';
+import { db } from '@/lib/db';
+import { AuditLog, Donor, Report, User } from '@/lib/models';
+import { getStates } from '@/lib/data';
+import { BLOOD_TYPES } from '@/lib/constants';
+import { formatDate } from '@/lib/format';
+
+export default async function AdminHome() {
+  await db();
+  const now = new Date();
+  const weekAgo = new Date(now.getTime() - 7 * 24 * 3600 * 1000);
+  const availableFilter = {
+    visible: true,
+    suspended: false,
+    awaitingConfirm: { $ne: true },
+    $or: [{ unavailableUntil: null }, { unavailableUntil: { $lte: now } }],
+  };
+
+  const [total, available, resting, hidden, suspended, users, openReports, newThisWeek, byState, byType, audit, states] = await Promise.all([
+    Donor.countDocuments(),
+    Donor.countDocuments(availableFilter),
+    Donor.countDocuments({ unavailableUntil: { $gt: now } }),
+    Donor.countDocuments({ visible: false }),
+    Donor.countDocuments({ suspended: true }),
+    User.countDocuments(),
+    Report.countDocuments({ status: 'open' }),
+    Donor.countDocuments({ createdAt: { $gte: weekAgo } }),
+    Donor.aggregate<{ _id: string; n: number }>([{ $group: { _id: '$stateCode', n: { $sum: 1 } } }, { $sort: { n: -1 } }]),
+    Donor.aggregate<{ _id: string; n: number }>([{ $group: { _id: '$bloodType', n: { $sum: 1 } } }]),
+    AuditLog.find().sort({ createdAt: -1 }).limit(8).lean(),
+    getStates(true),
+  ]);
+
+  const stateNames = new Map(states.map((s) => [s.code, s.nameAr]));
+  const typeMap = new Map(byType.map((t) => [t._id, t.n]));
+  const maxState = Math.max(1, ...byState.map((s) => s.n));
+  const maxType = Math.max(1, ...byType.map((t) => t.n));
+
+  return (
+    <div className="grid gap-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Stat label="إجمالي المتبرعين" value={total} />
+        <Stat label="متاحون الآن" value={available} tone="ok" />
+        <Stat label="في فترة راحة" value={resting} tone="wait" />
+        <Stat label="جدد هذا الأسبوع" value={newThisWeek} />
+        <Stat label="الحسابات" value={users} />
+        <Stat label="مخفيون باختيارهم" value={hidden} />
+        <Stat label="موقوفون" value={suspended} tone="danger" />
+        <Link href="/admin/reports" className="block">
+          <Stat label="بلاغات مفتوحة" value={openReports} tone={openReports ? 'danger' : undefined} />
+        </Link>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="card p-5">
+          <h2 className="text-[17px] font-bold">المتبرعون حسب الولاية</h2>
+          {byState.length === 0 ? (
+            <p className="mt-3 text-[14px] text-ink-soft">لا يوجد متبرعون مسجّلون بعد.</p>
+          ) : (
+            <ul className="mt-4 grid gap-2.5">
+              {byState.map((s) => (
+                <li key={s._id} className="grid grid-cols-[110px_1fr_40px] items-center gap-3 text-[14px]">
+                  <span className="truncate">{stateNames.get(s._id) ?? s._id}</span>
+                  <span className="h-2.5 rounded-full bg-mist">
+                    <span className="block h-full rounded-full bg-brand" style={{ width: `${(s.n / maxState) * 100}%` }} />
+                  </span>
+                  <span className="text-end font-semibold">{s.n}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="card p-5">
+          <h2 className="text-[17px] font-bold">المتبرعون حسب الفصيلة</h2>
+          <ul className="mt-4 grid gap-2.5">
+            {BLOOD_TYPES.map((t) => {
+              const n = typeMap.get(t) ?? 0;
+              return (
+                <li key={t} className="grid grid-cols-[50px_1fr_40px] items-center gap-3 text-[14px]">
+                  <span className="ltr font-bold text-brand-deep">{t}</span>
+                  <span className="h-2.5 rounded-full bg-mist">
+                    <span className="block h-full rounded-full bg-nile" style={{ width: `${(n / maxType) * 100}%` }} />
+                  </span>
+                  <span className="text-end font-semibold">{n}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+
+      <section className="card p-5">
+        <h2 className="text-[17px] font-bold">آخر الإجراءات الإدارية</h2>
+        {audit.length === 0 ? (
+          <p className="mt-3 text-[14px] text-ink-soft">لا توجد إجراءات بعد.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line text-[14px]">
+            {audit.map((a) => (
+              <li key={String(a._id)} className="flex flex-wrap justify-between gap-2 py-2.5">
+                <span>{a.action} <span className="text-ink-soft">{a.target}</span></span>
+                <span className="text-ink-soft"><span className="ltr">{a.adminEmail}</span> · {formatDate(a.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function Stat({ label, value, tone }: { label: string; value: number; tone?: 'ok' | 'wait' | 'danger' }) {
+  const color = tone === 'ok' ? 'text-ok' : tone === 'wait' ? 'text-wait' : tone === 'danger' ? 'text-brand' : 'text-ink';
+  return (
+    <div className="card p-4">
+      <p className="text-[13px] text-ink-soft">{label}</p>
+      <p className={`mt-1 text-[28px] font-bold leading-none ${color}`}>{value.toLocaleString('ar-SD')}</p>
+    </div>
+  );
+}

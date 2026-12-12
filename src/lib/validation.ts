@@ -1,0 +1,72 @@
+import { z } from 'zod';
+import { BLOOD_TYPES, DONATION_TYPES, QUOTE_KINDS, QUOTE_PLACEMENTS, REPORT_REASONS } from './constants';
+import { normalizeSudanPhone } from './phone';
+
+const text = (min: number, max: number, label: string) =>
+  z
+    .string({ required_error: `${label} مطلوب` })
+    .trim()
+    .min(min, `${label} قصير جداً`)
+    .max(max, `${label} طويل جداً`)
+    .refine((v) => !/[<>]/.test(v), `${label} يحتوي على رموز غير مسموحة`);
+
+export const donorSchema = z.object({
+  fullName: text(3, 80, 'الاسم'),
+  bloodType: z.enum(BLOOD_TYPES, { errorMap: () => ({ message: 'اختر فصيلة الدم' }) }),
+  phone: z
+    .string({ required_error: 'رقم الهاتف مطلوب' })
+    .transform((v, ctx) => {
+      const n = normalizeSudanPhone(v);
+      if (!n) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'اكتب رقم جوال سوداني صحيح، مثل 0912345678' });
+        return z.NEVER;
+      }
+      return n;
+    }),
+  stateCode: z.string().regex(/^[A-Z]{2}$/, 'اختر الولاية'),
+  city: text(2, 60, 'المدينة أو المنطقة'),
+  sex: z.enum(['male', 'female'], { errorMap: () => ({ message: 'اختر الجنس' }) }),
+  showPhone: z.literal(true, { errorMap: () => ({ message: 'الموافقة مطلوبة ليظهر رقمك للباحثين' }) }),
+});
+export type DonorInput = z.infer<typeof donorSchema>;
+
+export const donationSchema = z.object({
+  donatedAt: z.coerce.date({ errorMap: () => ({ message: 'تاريخ غير صالح' }) }),
+  type: z.enum(Object.keys(DONATION_TYPES) as [keyof typeof DONATION_TYPES, ...(keyof typeof DONATION_TYPES)[]]),
+  customUntil: z
+    .union([z.literal(''), z.null(), z.coerce.date()])
+    .optional()
+    .transform((v) => (v instanceof Date ? v : null)),
+});
+
+export const statusSchema = z.object({
+  action: z.enum(['confirm', 'show', 'hide']),
+});
+
+export const reportSchema = z.object({
+  donorId: z.string().regex(/^[a-f0-9]{24}$/),
+  reason: z.enum(Object.keys(REPORT_REASONS) as [keyof typeof REPORT_REASONS, ...(keyof typeof REPORT_REASONS)[]]),
+  note: z.string().trim().max(500).optional().default(''),
+});
+
+export const revealSchema = z.object({
+  donorId: z.string().regex(/^[a-f0-9]{24}$/),
+  token: z.string().max(4096).optional(),
+});
+
+export const quoteSchema = z
+  .object({
+    text: text(3, 400, 'النص'),
+    kind: z.enum(Object.keys(QUOTE_KINDS) as [keyof typeof QUOTE_KINDS, ...(keyof typeof QUOTE_KINDS)[]]),
+    source: z.string().trim().max(200).optional().default(''),
+    placements: z
+      .array(z.enum(Object.keys(QUOTE_PLACEMENTS) as [keyof typeof QUOTE_PLACEMENTS, ...(keyof typeof QUOTE_PLACEMENTS)[]]))
+      .min(1, 'اختر مكاناً واحداً على الأقل'),
+    active: z.boolean().optional().default(true),
+  })
+  .refine((q) => q.kind === 'human' || q.source.length >= 3, {
+    message: 'المصدر إلزامي للآيات والأحاديث',
+    path: ['source'],
+  });
+
+export const objectId = z.string().regex(/^[a-f0-9]{24}$/);
