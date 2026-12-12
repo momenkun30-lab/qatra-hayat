@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { Lock, Search, ShieldCheck } from 'lucide-react';
 import DropMark from '@/components/DropMark';
 import GoogleButton from '@/components/GoogleButton';
+import SdGenesisStrip from '@/components/SdGenesisStrip';
 import { currentUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
@@ -66,6 +67,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </Link>
         </div>
       </div>
+      <SdGenesisStrip />
     </div>
   );
 }
