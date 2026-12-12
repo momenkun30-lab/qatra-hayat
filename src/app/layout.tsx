@@ -3,6 +3,7 @@ import { IBM_Plex_Sans_Arabic, Inter } from 'next/font/google';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ServiceWorker from '@/components/ServiceWorker';
+import SdGenesisStrip from '@/components/SdGenesisStrip';
 import './globals.css';
 
 const plex = IBM_Plex_Sans_Arabic({
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <SdGenesisStrip />
         <ServiceWorker />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>

@@ -1,12 +1,24 @@
 import Link from 'next/link';
-import { ArrowLeft, HandHeart, Lock, PhoneCall, Search, ShieldCheck, Sparkles, UserPlus } from 'lucide-react';
+import { ArrowLeft, HandHeart, Lock, PhoneCall, Search, ShieldCheck, UserPlus } from 'lucide-react';
 import IntroGate from '@/components/IntroGate';
 import SdGenesisCredit from '@/components/SdGenesisCredit';
 import DropMark from '@/components/DropMark';
 import QuoteCard from '@/components/QuoteCard';
+import ArteryTitle from '@/components/ArteryTitle';
+import ExpandableAbout from '@/components/ExpandableAbout';
 import { pickQuote } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
+
+/* النص التعريفي كما كتبه فريق SD GENESIS، مرة واحدة فقط.
+   الجزء الظاهر ينتهي عند «قبل أن يفوت الأوان.»، والباقي يظهر بزر «إظهار المزيد». */
+const ABOUT_LEAD =
+  'قطرة حياة ليس موقعاً تملأ فيه استمارة وتنتظر، قطرة حياة ليس دليلاً لأرقام مستشفيات، قطرة حياة ليس منشوراً يُكتب فيه "نرجو التبرع بفصيلة معينة"، قطرة حياة هو الجهاز العصبي الرقمي للبقاء البشري، هو الشبكة التي تلغي المسافة بين من يملك الحياة في عروقه ومن يحتاجها في غرفة عمليات، في SD GENESIS أدركنا أن الناس لا يموتون لأن الدم غير موجود في العالم، يموتون لأن الدم يسري في عروق شخص يمشي في الشارع والحاجة إليه على بعد ثلاثة كيلومترات والزمن ينفد، المشكلة لم تكن في العطاء، المشكلة كانت في التوقيت والمكان، لذلك لم نبنِ موقعاً يطلب منك أن تبحث عن مريض، بنينا نظاماً يجعل المريض يجدك قبل أن يفوت الأوان.';
+const ABOUT_REST = [
+  'حين تسجل في قطرة حياة أنت لا تنشئ حساباً، أنت تضع نفسك في حالة استعداد، تسجل فصيلة دمك وموقعك وتؤكد أنك جاهز، تصبح جزءاً من الاحتياطي الاستراتيجي النابض لمدينتك، وفي اللحظة التي يُعلن فيها نظام المستشفى عن نقص حاد في فصيلة دمك لا ننشر منشوراً نرجو فيه المشاركة، النظام يرسل لك إشارة مباشرة، يخبرك أن هناك قلباً يتوقف الآن وأن قطرتك هي الفاصل بين النبض والصمت، يوجهك لأقرب نقطة ويحجز دورك ويؤكد وصولك.',
+  'بلغة البرمجة هو خوارزميات فائقة السرعة تطابق فصيلة الدم والموقع الجغرافي والحاجة الملحة في أجزاء من الثانية، بلغة الواقع هو رادار للحياة لا ينام، هو البنية التحتية التي تحوّل دمك من سائل صامت في جسدك إلى شبكة إنقاذ فورية تعمل وأنت نائم وأنت تعمل وأنت تقرأ هذه الكلمات.',
+  'قطرة حياة هو المكان الذي لا يُطلب منك فيه أن تكون بطلاً، بل يُطلب منك فقط أن تكون موجوداً، أن تسجل، أن تقول أنا هنا، والباقي يتكفل به النظام، لأن الموت بسبب تأخر المعلومة أو غياب التنسيق هو فشل تقني، ونحن في SD GENESIS لا نقبل بالفشل.',
+];
 
 export default async function HomePage() {
   const [introQuote, homeQuote] = await Promise.all([pickQuote('intro'), pickQuote('home')]);
@@ -15,23 +27,10 @@ export default async function HomePage() {
     <>
       <IntroGate quote={introQuote?.text ?? 'قد تكون قطرة دم منك بداية حياة جديدة.'} />
 
-      {/* ── الخياران ───────────────────────────────── */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-[460px] max-w-3xl rounded-full bg-[radial-gradient(circle,rgba(255,77,94,0.14),transparent_62%)]" />
-        <div className="container-qh relative pb-10 pt-10 sm:pt-16">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="badge mx-auto bg-white text-ink-soft shadow-soft">
-              <Sparkles size={14} className="text-brand" aria-hidden />
-              منصة سودانية مجانية لكل الولايات
-            </p>
-            <h1 className="mt-5 text-[34px] font-bold leading-[1.35] tracking-tight sm:text-[46px]">
-              قطرة منك،
-              <span className="text-brand"> أمل لهم.</span>
-            </h1>
-            <p className="mx-auto mt-4 max-w-lg text-[18px] leading-8 text-ink-soft">
-              ماذا تريد أن تفعل اليوم؟ اختر طريقك، وسنرافقك خطوة بخطوة.
-            </p>
-          </div>
+      {/* ── القسم الرئيسي: عنوان الشريان النابض + الخياران ───────────── */}
+      <section className="qh-hero">
+        <div className="container-qh relative pb-14 pt-12 sm:pb-20 sm:pt-16">
+          <ArteryTitle />
 
           <div className="mx-auto mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">
             <ChoiceCard
@@ -51,14 +50,21 @@ export default async function HomePage() {
               cta="سجّل كمتبرع"
             />
           </div>
-          <div className="mt-8 flex justify-center opacity-80">
-            <SdGenesisCredit variant="inline" />
+          <div className="mt-9 flex justify-center">
+            <SdGenesisCredit variant="inline" tone="light" />
           </div>
         </div>
       </section>
 
+      {/* ── النص التعريفي (مختصر + إظهار المزيد) ──────────────────── */}
+      <section className="container-qh -mt-6 sm:-mt-8">
+        <div className="relative mx-auto max-w-2xl">
+          <ExpandableAbout lead={ABOUT_LEAD} rest={ABOUT_REST} />
+        </div>
+      </section>
+
       {/* ── نص ملهم ───────────────────────────────── */}
-      <section className="container-qh">
+      <section className="container-qh mt-12">
         <div className="mx-auto max-w-2xl">
           <QuoteCard quote={homeQuote} />
         </div>

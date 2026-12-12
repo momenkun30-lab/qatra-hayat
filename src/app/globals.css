@@ -192,3 +192,362 @@
 @media (prefers-reduced-motion: reduce) {
   .sdg-strip__text { animation: none; }
 }
+
+/* ══ إعادة تصميم الواجهة: الشريط العلوي، الدائرة المركزية، العنوان، النص التعريفي ══
+   هوية SD GENESIS: أسود · ذهبي #FCD350/#E2A31F/#BC7E04 · فضي #F9F5EB/#D3D1D0/#B6B1B5 · أخضر #189231/#42C254 */
+
+/* ── الشريط العلوي الثابت ── */
+.qh-topbar {
+  background: linear-gradient(180deg, #0b0b0c, #000);
+  box-shadow: 0 12px 30px -20px rgba(0, 0, 0, 0.9);
+}
+.qh-topbar::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b6b1b5 14%, #fcd350 38%, #42c254 62%, #e2a31f 82%, transparent);
+  opacity: 0.75;
+}
+
+/* ── الدائرة المركزية والحلقات ── */
+.qh-orb {
+  --orb: 60px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--orb);
+  height: var(--orb);
+  margin: calc(var(--orb) / -2) 0 0 calc(var(--orb) / -2);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  perspective: 240px;
+  transform-style: preserve-3d;
+  -webkit-tap-highlight-color: transparent;
+}
+/* الجوالات: نضغط «قطرة حياة» قليلاً حتى تبقى مسافة واضحة بينها وبين الدائرة المركزية */
+@media (max-width: 419px) {
+  .qh-topbar .container-qh { padding-inline: 14px; }
+  .qh-topbar .qh-wm { gap: 7px; }
+  .qh-topbar .qh-wm [data-brand-drop] svg { width: 26px; height: 32.5px; }
+  .qh-topbar .qh-wm__name { font-size: 18px; }
+  .qh-topbar .qh-wm__sub { font-size: 8.5px; letter-spacing: 0.16em; }
+  .qh-orb { --orb: 54px; }
+  .qh-orb__core svg { width: 21px; height: 26px; }
+}
+/* الشاشات الصغيرة جداً (أقل من 360px) */
+@media (max-width: 359px) {
+  .qh-topbar .container-qh { padding-inline: 12px; }
+  .qh-topbar .qh-wm [data-brand-drop] svg { width: 22px; height: 27.5px; }
+  .qh-topbar .qh-wm__name { font-size: 16px; }
+  .qh-orb { --orb: 44px; }
+  .qh-orb__core svg { width: 17px; height: 21px; }
+  .qh-burger { width: 42px; height: 42px; }
+}
+.qh-orb:focus-visible { outline: 2px solid #fcd350; outline-offset: 4px; }
+.qh-orb__halo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(226, 163, 31, 0.28), rgba(66, 194, 84, 0.08) 55%, transparent 70%);
+  animation: qh-orb-breathe 4.8s ease-in-out infinite;
+}
+.qh-orb__ring,
+.qh-orb__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  --t: 2.5px;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--t) - 0.6px), #000 calc(100% - var(--t)));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--t) - 0.6px), #000 calc(100% - var(--t)));
+  will-change: transform;
+}
+.qh-orb__ring {
+  background: conic-gradient(from 0deg, #fcd350, #e2a31f, #bc7e04, #f9f5eb, #b6b1b5, #d3d1d0, #189231, #42c254, #e2a31f, #fcd350);
+}
+.qh-orb__ring--outer { animation: qh-spin 10s linear infinite; }
+.qh-orb__ring--tilt-a { inset: 5px; --t: 2px; animation: qh-gyro-a 13s linear infinite; }
+.qh-orb__ring--tilt-b { inset: 5px; --t: 2px; opacity: 0.85; animation: qh-gyro-b 17s linear infinite; }
+.qh-orb__sheen {
+  --t: 3px;
+  background: conic-gradient(from 0deg, transparent 0 292deg, rgba(255, 255, 255, 0.95) 336deg, transparent 360deg);
+  mix-blend-mode: screen;
+  animation: qh-spin 3.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.qh-orb__core {
+  position: relative;
+  width: calc(var(--orb) - 22px);
+  height: calc(var(--orb) - 22px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #2b2b30, #0a0a0b 62%, #000);
+  box-shadow:
+    inset 0 0 0 1px rgba(252, 211, 80, 0.38),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.75),
+    inset 0 4px 8px rgba(255, 255, 255, 0.06),
+    0 6px 16px -6px rgba(0, 0, 0, 0.95);
+  transform: translateZ(1px);
+}
+.qh-orb__core svg { display: block; filter: drop-shadow(0 2px 4px rgba(200, 30, 58, 0.45)); }
+@keyframes qh-spin { to { transform: rotate(360deg); } }
+@keyframes qh-gyro-a {
+  from { transform: rotate3d(1, 0.35, 0, 0deg); }
+  to { transform: rotate3d(1, 0.35, 0, 360deg); }
+}
+@keyframes qh-gyro-b {
+  from { transform: rotate3d(0.35, 1, 0, 360deg); }
+  to { transform: rotate3d(0.35, 1, 0, 0deg); }
+}
+@keyframes qh-orb-breathe {
+  0%, 100% { opacity: 0.65; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+/* ── زر القائمة ولوحتها ── */
+.qh-burger {
+  position: relative;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-content: center;
+  gap: 5px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  transition: background-color 0.2s, border-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.qh-burger:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(252, 211, 80, 0.35); }
+.qh-burger:focus-visible { outline: 2px solid #fcd350; outline-offset: 2px; }
+.qh-burger span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #f9f5eb, #fcd350 45%, #e2a31f);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+}
+.qh-burger[data-open='true'] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.qh-burger[data-open='true'] span:nth-child(2) { opacity: 0; transform: scaleX(0.3); }
+.qh-burger[data-open='true'] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.qh-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 12px);
+  z-index: 50;
+  width: min(260px, calc(100vw - 32px));
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(10, 10, 11, 0.96);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.85);
+  transform-origin: top left;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.qh-menu[data-open='true'] { opacity: 1; transform: none; pointer-events: auto; }
+.qh-menu__link {
+  display: block;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.86);
+  transition: background-color 0.2s, color 0.2s;
+}
+.qh-menu__link:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.qh-menu__link[aria-current='page'] { color: #fcd350; background: rgba(252, 211, 80, 0.08); }
+.qh-menu__link--account { font-weight: 700; color: #fff; background: linear-gradient(90deg, rgba(200, 30, 58, 0.9), rgba(158, 21, 48, 0.9)); margin-bottom: 4px; }
+.qh-menu__link--account:hover { background: #c81e3a; }
+.qh-menu__link--admin { color: #42c254; font-weight: 600; }
+
+/* ── القسم الرئيسي ── */
+.qh-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 55% at 50% 22%, rgba(200, 30, 58, 0.22), transparent 70%),
+    linear-gradient(180deg, #000 0%, #070304 70%, #0c0607 100%);
+}
+.qh-hero::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200, 30, 58, 0.6), transparent);
+}
+
+/* ── عنوان «قطرة حياة» كشريان نابض ── */
+.qh-artery {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.qh-artery__glow {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  width: min(92vw, 640px);
+  height: 70%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 77, 94, 0.35), transparent);
+  filter: blur(18px);
+  animation: qh-glow-beat 1.15s ease-in-out infinite;
+  pointer-events: none;
+}
+.qh-artery__beat {
+  position: relative;
+  margin: 0;
+  animation: qh-heartbeat 1.15s ease-in-out infinite;
+  will-change: transform;
+}
+.qh-artery__text {
+  display: inline-block;
+  padding: 0.04em 0.08em 0.12em;
+  font-weight: 700;
+  font-size: clamp(60px, 17vw, 136px);
+  line-height: 1.15;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.1) 26%, rgba(255, 255, 255, 0) 46%, rgba(40, 0, 6, 0.35) 100%),
+    radial-gradient(ellipse 8px 4.5px at center, rgba(255, 190, 196, 0.55), transparent 72%),
+    linear-gradient(90deg, #6a0817, #9e1530 16%, #c81e3a 32%, #ff4d5e 46%, #ff8a95 50%, #ff4d5e 54%, #c81e3a 68%, #9e1530 84%, #6a0817);
+  background-size: 100% 100%, 34px 18px, 200% 100%;
+  background-repeat: no-repeat, repeat, repeat;
+  filter:
+    drop-shadow(0 1px 0 #8a1027)
+    drop-shadow(0 2px 0 #6e0c1f)
+    drop-shadow(0 3px 0 #520816)
+    drop-shadow(0 18px 26px rgba(200, 30, 58, 0.45));
+  animation: qh-blood-flow 3.4s linear infinite;
+}
+.qh-artery__vessel {
+  width: min(88vw, 560px);
+  height: 44px;
+  margin-top: -2px;
+  overflow: visible;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.qh-artery__vessel path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.qh-artery__wall { stroke-width: 11; }
+.qh-artery__cells {
+  stroke: #ff8a95;
+  stroke-width: 5;
+  stroke-dasharray: 10 34;
+  opacity: 0.85;
+  animation: qh-cells 2.3s linear infinite;
+}
+.qh-artery__shine { stroke: rgba(255, 255, 255, 0.28); stroke-width: 2; transform: translateY(-3px); }
+.qh-artery__pulse {
+  stroke: #ffe1e4;
+  stroke-width: 6;
+  stroke-dasharray: 70 1400;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 140, 150, 0.95));
+  animation: qh-pulse-run 2.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes qh-blood-flow {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 0 0, -136px 0, 200% 0; }
+}
+@keyframes qh-heartbeat {
+  0%, 100% { transform: scale(1); }
+  10% { transform: scale(1.035); }
+  20% { transform: scale(1); }
+  30% { transform: scale(1.02); }
+  42% { transform: scale(1); }
+}
+@keyframes qh-glow-beat {
+  0%, 100% { opacity: 0.55; }
+  10% { opacity: 1; }
+  22% { opacity: 0.65; }
+  30% { opacity: 0.9; }
+  45% { opacity: 0.55; }
+}
+@keyframes qh-cells { to { stroke-dashoffset: 88; } }
+@keyframes qh-pulse-run {
+  0% { stroke-dashoffset: -1060; opacity: 0; }
+  8% { opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+/* ── النص التعريفي القابل للتوسيع ── */
+.qh-about {
+  position: relative;
+  scroll-margin-top: 92px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid #e6e2e0;
+  padding: 26px 22px 20px;
+  box-shadow: 0 1px 2px rgba(29, 27, 28, 0.04), 0 22px 44px -26px rgba(29, 27, 28, 0.3);
+}
+.qh-about::before {
+  content: '';
+  position: absolute;
+  inset-inline: 22px;
+  top: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #b6b1b5, #fcd350 30%, #e2a31f 50%, #42c254 75%, #189231);
+}
+@media (min-width: 640px) {
+  .qh-about { padding: 34px 36px 24px; }
+}
+.qh-about__p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 2;
+  color: #2a2627;
+}
+.qh-about__p + .qh-about__p,
+.qh-about__inner > .qh-about__p:first-child { margin-top: 14px; }
+.qh-about__more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s ease;
+}
+.qh-about__more[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
+.qh-about__inner { min-height: 0; overflow: hidden; }
+.qh-about__toggle {
+  margin-top: 18px;
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 0 20px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1d1b1c;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(90deg, #b6b1b5, #fcd350 35%, #e2a31f 55%, #42c254) border-box;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.qh-about__toggle:hover { box-shadow: 0 8px 20px -10px rgba(226, 163, 31, 0.6); }
+.qh-about__toggle:active { transform: scale(0.98); }
+.qh-about__toggle:focus-visible { outline: 2px solid #e2a31f; outline-offset: 3px; }
+.qh-about__arrow { display: inline-block; color: #bc7e04; font-size: 18px; line-height: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .qh-artery__pulse { display: none; }
+}

@@ -15,7 +15,16 @@ const SIZES: Record<Variant, { logo: number; text: string; gap: string }> = {
   footer: { logo: 34, text: 'text-[11px] tracking-[0.3em]', gap: 'gap-2.5' },
 };
 
-export default function SdGenesisCredit({ variant = 'inline', className = '' }: { variant?: Variant; className?: string }) {
+export default function SdGenesisCredit({
+  variant = 'inline',
+  tone = 'dark',
+  className = '',
+}: {
+  variant?: Variant;
+  /** dark: نص داكن على خلفية فاتحة · light: نص فاتح على خلفية داكنة */
+  tone?: 'dark' | 'light';
+  className?: string;
+}) {
   const [logo, setLogo] = useState<'loading' | 'ok' | 'missing'>('loading');
   const s = SIZES[variant];
   const plate = variant === 'intro' ? 'rounded-full bg-white/90 px-5 py-2.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md' : '';
@@ -43,7 +52,7 @@ export default function SdGenesisCredit({ variant = 'inline', className = '' }: 
           decoding="async"
         />
       )}
-      <span className={`font-semibold text-ink ${s.text}`}>FROM SD GENESIS</span>
+      <span className={`font-semibold ${tone === 'light' && variant !== 'intro' ? 'text-white/85' : 'text-ink'} ${s.text}`}>FROM SD GENESIS</span>
     </span>
   );
 }
