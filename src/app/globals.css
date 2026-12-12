@@ -166,32 +166,12 @@
   font-weight: 900;
   line-height: 1.02;
   font-size: clamp(15px, 5.2vw, 56px);
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  background-image:
-    linear-gradient(105deg, transparent 43%, rgba(255, 255, 255, 0.7) 50%, transparent 57%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, 0.26) 100%),
-    linear-gradient(90deg, #b6b1b5 0%, #f9f5eb 11%, #fcd350 25%, #e2a31f 38%, #bc7e04 49%, #189231 62%, #42c254 72%, #e2a31f 85%, #d3d1d0 100%);
-  background-size: 250% 100%, 100% 100%, 100% 100%;
-  background-position: 150% 0, 0 0, 0 0;
-  background-repeat: no-repeat;
   filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
-  animation: sdg-sheen 7s ease-in-out 1.2s infinite;
-}
-.sdg-strip__text > span {
-  color: transparent;
 }
 .sdg-strip__gap {
   width: 0.3em;
 }
-@keyframes sdg-sheen {
-  0% { background-position: 150% 0, 0 0, 0 0; }
-  38%, 100% { background-position: -50% 0, 0 0, 0 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sdg-strip__text { animation: none; }
-}
+
 
 /* ══ إعادة تصميم الواجهة: الشريط العلوي، الدائرة المركزية، العنوان، النص التعريفي ══
    هوية SD GENESIS: أسود · ذهبي #FCD350/#E2A31F/#BC7E04 · فضي #F9F5EB/#D3D1D0/#B6B1B5 · أخضر #189231/#42C254 */
@@ -552,4 +532,42 @@
 
 @media (prefers-reduced-motion: reduce) {
   .qh-artery__pulse { display: none; }
+}
+
+/* ══ عبارة FROM SD GENESIS: تدرج موجي معدني (ذهبي · فضي · أخضر زمردي) ══
+   كل حرف يحمل نفس الدورة اللونية بتأخير بسيط (--i) فتمر الموجة من اليسار إلى اليمين،
+   والألوان تتبادل مواقعها بين الحروف باستمرار وبلا قفزات (التدرج دوري ويبدأ وينتهي بالذهبي). */
+.sdg-wave { white-space: nowrap; flex-shrink: 0; }
+.sdg-wave--bright {
+  --w-g1: #fcd350; --w-g2: #e2a31f; --w-s1: #f9f5eb; --w-s2: #b6b1b5; --w-e1: #42c254; --w-e2: #189231;
+  --w-hi: 0.4; --w-lo: 0.22; --w-sheen: 0.5;
+}
+/* للخلفيات الفاتحة: درجات أعمق من نفس ألوان الشعار حتى تبقى الحروف واضحة */
+.sdg-wave--deep {
+  --w-g1: #d39412; --w-g2: #a5630d; --w-s1: #9b9698; --w-s2: #6f6a6c; --w-e1: #1f9e38; --w-e2: #12702a;
+  --w-hi: 0.28; --w-lo: 0.18; --w-sheen: 0.38;
+}
+.sdg-wave__ch {
+  display: inline-block;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, var(--w-hi)) 0%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, var(--w-lo)) 100%),
+    linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, var(--w-sheen)) 50%, transparent 62%),
+    linear-gradient(90deg, var(--w-g1) 0%, var(--w-g2) 13%, var(--w-s1) 30%, var(--w-s2) 42%, var(--w-e1) 62%, var(--w-e2) 76%, var(--w-g1) 100%);
+  background-size: 100% 100%, 300% 100%, 300% 100%;
+  background-repeat: no-repeat, no-repeat, repeat-x;
+  background-position: 0 0, 150% 0, calc(var(--i, 0) * -11%) 0;
+  animation: sdg-wave 5.4s linear infinite;
+  animation-delay: calc(var(--i, 0) * 0.13s - 6s);
+  will-change: background-position;
+}
+@keyframes sdg-wave {
+  from { background-position: 0 0, 150% 0, 0% 0; }
+  to { background-position: 0 0, -50% 0, -150% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* بدون حركة: تبقى الألوان موزعة بين الحروف بشكل ثابت */
+  .sdg-wave__ch { animation: none; }
 }

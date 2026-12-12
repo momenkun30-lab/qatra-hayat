@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import SdGenesisWave from './SdGenesisWave';
 
 /**
  * هوية SD GENESIS: الشعار الأصلي كما هو (دون إعادة رسم أو تغيير ألوان) + عبارة FROM SD GENESIS.
@@ -52,7 +53,11 @@ export default function SdGenesisCredit({
           decoding="async"
         />
       )}
-      <span className={`font-semibold ${tone === 'light' && variant !== 'intro' ? 'text-white/85' : 'text-ink'} ${s.text}`}>FROM SD GENESIS</span>
+      {/* نفس الحجم والسماكة والتباعد السابقة؛ التدرج الموجي يحل محل اللون الواحد */}
+      <SdGenesisWave
+        className={`font-semibold ${s.text}`}
+        palette={tone === 'light' && variant !== 'intro' ? 'bright' : 'deep'}
+      />
     </span>
   );
 }
