@@ -4,15 +4,15 @@ import { useState } from 'react';
 
 /**
  * هوية SD GENESIS: الشعار الأصلي كما هو (دون إعادة رسم أو تغيير ألوان) + عبارة FROM SD GENESIS.
- * ضع ملف الشعار الأصلي في: public/brand/sd-genesis-logo.png
+ * الملف الأصلي في: public/brand/sd-genesis-logo.png (قُصّت الهوامش السوداء فقط وصُغّر الحجم للأداء)
  * إن لم يوجد الملف تظهر العبارة وحدها بدون صورة مكسورة.
  */
 type Variant = 'intro' | 'inline' | 'footer';
 
 const SIZES: Record<Variant, { logo: number; text: string; gap: string }> = {
-  intro: { logo: 34, text: 'text-[12px] tracking-[0.34em]', gap: 'gap-3' },
-  inline: { logo: 24, text: 'text-[11px] tracking-[0.3em]', gap: 'gap-2.5' },
-  footer: { logo: 28, text: 'text-[11px] tracking-[0.3em]', gap: 'gap-2.5' },
+  intro: { logo: 40, text: 'text-[12px] tracking-[0.34em]', gap: 'gap-3' },
+  inline: { logo: 32, text: 'text-[11px] tracking-[0.3em]', gap: 'gap-2.5' },
+  footer: { logo: 34, text: 'text-[11px] tracking-[0.3em]', gap: 'gap-2.5' },
 };
 
 export default function SdGenesisCredit({ variant = 'inline', className = '' }: { variant?: Variant; className?: string }) {
@@ -29,7 +29,15 @@ export default function SdGenesisCredit({ variant = 'inline', className = '' }: 
           src="/brand/sd-genesis-logo.png"
           alt="SD GENESIS"
           height={s.logo}
-          style={{ height: s.logo, width: 'auto', display: logo === 'ok' ? 'block' : 'none' }}
+          // خلفية الشعار الأصلية سوداء: نضعه على لوح أسود بنفس اللون حتى تندمج الحواف على الخلفيات الفاتحة
+          style={{
+            height: s.logo,
+            width: 'auto',
+            display: logo === 'ok' ? 'block' : 'none',
+            backgroundColor: '#000',
+            borderRadius: 8,
+            boxShadow: '0 4px 14px -6px rgba(0,0,0,0.45)',
+          }}
           onLoad={() => setLogo('ok')}
           onError={() => setLogo('missing')}
           decoding="async"
