@@ -140,10 +140,8 @@
   z-index: 30;
   isolation: isolate;
   transform: translateZ(0);
-  padding: clamp(10px, 1.6vw, 18px) clamp(12px, 2.2vw, 32px) calc(clamp(10px, 1.6vw, 18px) + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(120% 160% at 50% 130%, rgba(226, 163, 31, 0.16), transparent 62%),
-    #050505;
+  padding: clamp(10px, 1.4vw, 16px) clamp(12px, 2.2vw, 32px) calc(clamp(10px, 1.4vw, 16px) + env(safe-area-inset-bottom));
+  background: #000;
   box-shadow: 0 -14px 32px -16px rgba(0, 0, 0, 0.55);
 }
 .sdg-strip::before {
@@ -158,12 +156,16 @@
   margin: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 0.26em;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
   white-space: nowrap;
   font-family: var(--font-brand), 'Arial Black', 'Helvetica Neue', system-ui, sans-serif;
   font-weight: 900;
   line-height: 1.02;
-  font-size: clamp(18px, calc((100vw - 48px) / 10.8), 104px);
+  font-size: clamp(15px, 5.2vw, 56px);
   color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
@@ -174,14 +176,14 @@
   background-size: 250% 100%, 100% 100%, 100% 100%;
   background-position: 150% 0, 0 0, 0 0;
   background-repeat: no-repeat;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 0 18px rgba(226, 163, 31, 0.16));
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
   animation: sdg-sheen 7s ease-in-out 1.2s infinite;
 }
 .sdg-strip__text > span {
   color: transparent;
 }
 .sdg-strip__gap {
-  width: 0.32em;
+  width: 0.3em;
 }
 @keyframes sdg-sheen {
   0% { background-position: 150% 0, 0 0, 0 0; }

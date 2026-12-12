@@ -3,10 +3,10 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * شريط FROM SD GENESIS الثابت أسفل الشاشة (شاشة تسجيل الدخول).
+ * شريط FROM SD GENESIS الثابت أسفل الشاشة (شاشة تسجيل الدخول) بخلفية سوداء.
  * - ثابت (position: fixed) ولا يتحرك مع التمرير، ومستقل عن أي حركة في الصفحة.
  * - يحجز ارتفاعه أسفل الصفحة (padding-bottom على body) فلا يغطي زر Google أو أي محتوى.
- * - حجم الخط يتبع عرض الشاشة، وحارس قياس يصغّره إن لزم حتى لا يخرج حرف عن الشاشة.
+ * - حجم خط متوسط يتبع عرض الشاشة، وحارس قياس يصغّره إن لزم حتى لا يخرج حرف عن الشاشة.
  */
 const WORDS = ['FROM', 'SD', 'GENESIS'] as const;
 
@@ -25,8 +25,9 @@ export default function SdGenesisStrip() {
       text.style.fontSize = '';
       const items = Array.from(text.children) as HTMLElement[];
       const used = items.reduce((sum, el) => sum + el.offsetWidth, 0);
-      const minGaps = (items.length - 1) * 1.5;
-      const avail = text.clientWidth;
+      const minGaps = (items.length - 1) * (parseFloat(getComputedStyle(text).columnGap) || 0);
+      const barStyle = getComputedStyle(bar);
+      const avail = bar.clientWidth - parseFloat(barStyle.paddingLeft) - parseFloat(barStyle.paddingRight);
       if (used + minGaps > avail && used > 0) {
         const current = parseFloat(getComputedStyle(text).fontSize);
         text.style.fontSize = `${Math.floor(current * ((avail - minGaps) / used) * 0.98)}px`;
