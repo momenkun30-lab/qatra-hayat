@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Sans_Arabic, Inter } from 'next/font/google';
+import { IBM_Plex_Sans_Arabic, Inter, Noto_Naskh_Arabic } from 'next/font/google';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ServiceWorker from '@/components/ServiceWorker';
@@ -20,6 +20,15 @@ const brand = Inter({
   display: 'swap',
   preload: false,
   variable: '--font-brand',
+});
+
+// خط نسخي واضح لقسم الدعاء فقط؛ لا يُحمَّل مسبقاً حتى لا يبطئ بقية الصفحات
+const naskh = Noto_Naskh_Arabic({
+  subsets: ['arabic'],
+  weight: ['500', '600'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-naskh',
 });
 
 const siteUrl = process.env.NEXTAUTH_URL ?? 'https://qatra-hayat.vercel.app';
@@ -59,7 +68,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${plex.variable} ${brand.variable}`}>
+    <html lang="ar" dir="rtl" className={`${plex.variable} ${brand.variable} ${naskh.variable}`}>
       <body className="min-h-dvh font-sans">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[200] focus:rounded-xl focus:bg-white focus:px-4 focus:py-2">
           انتقل إلى المحتوى

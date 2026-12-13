@@ -58,7 +58,7 @@ export default function WorkflowMap() {
 
   return (
     <div className="sdg-flow">
-      <h2 className="sdg-flow__title">كيف تعمل منصة قطرة حياة؟</h2>
+      <h2 id="how" className="sdg-flow__title">كيف تعمل منصة قطرة حياة؟</h2>
       <div className="sdg-flow__filters" role="group" aria-label="اعرض مسار">
         {FILTERS.map((f) => (
           <button

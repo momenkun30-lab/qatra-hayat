@@ -63,6 +63,13 @@ export default function IntroGate({ quote }: { quote: string }) {
     };
   }, [mode]);
 
+  // إشارة لبقية الصفحة (مثل خلفية مجرى الدم): لا تبدأ مشهداً ثلاثي الأبعاد آخر أثناء الافتتاحية السينمائية
+  useEffect(() => {
+    const busy = mode === 'pending' || mode === 'cinema';
+    document.documentElement.toggleAttribute('data-intro-active', busy);
+    window.dispatchEvent(new Event('qh:intro'));
+  }, [mode]);
+
   if (mode === 'none') return null;
   if (mode === 'short') return <Intro quote={quote} />;
   if (mode === 'cinema' && Cine) {

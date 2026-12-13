@@ -8,6 +8,9 @@ import { getBloodStats, getLeaderboard } from '@/lib/stats';
 import DonorLeaderboard from '@/components/stats/DonorLeaderboard';
 import BloodStats from '@/components/stats/BloodStats';
 import WorkflowMap from '@/components/stats/WorkflowMap';
+import HeroBloodstream from '@/components/HeroBloodstream';
+import DuaPanel from '@/components/DuaPanel';
+import { HERO_INTRO_TEXT } from '@/lib/content';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,10 +31,13 @@ export default async function HomePage() {
     <>
       <IntroGate quote={introQuote?.text ?? 'قد تكون قطرة دم منك بداية حياة جديدة.'} />
 
-      {/* ── القسم الرئيسي: عنوان الشريان النابض + الخياران ───────────── */}
+      {/* ── القسم الرئيسي: عنوان الشريان النابض + النص التعريفي فوق مجرى الدم + الخياران ── */}
       <section className="qh-hero">
-        <div className="container-qh relative pb-14 pt-12 sm:pb-20 sm:pt-16">
+        <HeroBloodstream />
+        <div className="container-qh relative z-[1] pb-14 pt-12 sm:pb-20 sm:pt-16">
           <ArteryTitle />
+
+          <p className="qh-hero-intro">{HERO_INTRO_TEXT}</p>
 
           <div className="mx-auto mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">
             <ChoiceCard
@@ -67,7 +73,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="container-qh mt-20" aria-labelledby="how">
+      {/* ── قسم الدعاء: مباشرة قبل الخريطة ── */}
+      <section className="container-qh qh-dua-section" aria-label="دعاء">
+        <DuaPanel />
+      </section>
+
+      <section className="container-qh mt-16" aria-labelledby="how">
         <WorkflowMap />
       </section>
     </>
