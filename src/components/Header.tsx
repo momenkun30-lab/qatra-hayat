@@ -2,6 +2,7 @@ import { currentUser } from '@/lib/auth';
 import Wordmark from './Wordmark';
 import BrandOrb from './BrandOrb';
 import NavMenu, { type NavItem } from './NavMenu';
+import TimePortal from './TimePortal';
 
 const NAV: NavItem[] = [
   { href: '/search', label: 'ابحث عن متبرع' },
@@ -11,7 +12,7 @@ const NAV: NavItem[] = [
 ];
 
 /**
- * الشريط العلوي الثابت: قطرة حياة يميناً · الدائرة المركزية في المنتصف · زر القائمة يساراً.
+ * الشريط العلوي الثابت: قطرة حياة يميناً · الدائرة المركزية في المنتصف · بوابة الزمن المصغرة · زر القائمة يساراً.
  * زر «سجّل كمتبرع» أُزيل من الشريط نفسه؛ رابط الحساب باقٍ داخل القائمة ووظيفة التسجيل كما هي.
  */
 export default async function Header() {
@@ -30,6 +31,8 @@ export default async function Header() {
       <div className="container-qh relative flex h-[72px] items-center justify-between">
         <Wordmark tone="light" />
         <BrandOrb />
+        {/* نسخة مصغرة من بوابة الزمن بين الدائرة المركزية وزر القائمة */}
+        <TimePortal variant="mini" />
         <NavMenu items={items} />
       </div>
     </header>

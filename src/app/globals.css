@@ -1264,26 +1264,7 @@
 }
 
 /* ── هوية الشركة المطورة + حقوق الملكية ── */
-.sdg-dev {
-  position: relative;
-  overflow: hidden;
-  padding: 44px 0 40px;
-  text-align: center;
-  background:
-    radial-gradient(60% 120% at 50% 0%, rgba(252, 211, 80, 0.12), transparent 70%),
-    url('/brand/space-stars.svg') 0 0 / 360px 360px,
-    #050507;
-}
-.sdg-dev::before,
-.sdg-dev::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #b6b1b5 15%, #fcd350 40%, #42c254 62%, #e2a31f 85%, transparent);
-}
-.sdg-dev::before { top: 0; }
-.sdg-dev::after { bottom: 0; }
+.sdg-dev { text-align: center; }
 .sdg-dev__ar {
   margin: 0 auto;
   max-width: 22ch;
@@ -2043,8 +2024,6 @@
   0%, 100% { opacity: 0.65; transform: scale(0.95); }
   50% { opacity: 1; transform: scale(1.05); }
 }
-/* المسافة بين الإطار وقالب تطوير الشركة: تتسع لنصف دائرة الشعار */
-.sdg-future-section + .sdg-dev { margin-top: 18px; }
 
 /* ══ بطاقات القوالب الثلاثة في التذييل ══ */
 .qh-infocards { display: grid; gap: 10px; max-width: 54rem; margin-inline: auto; }
@@ -2162,4 +2141,243 @@
 @media (prefers-reduced-motion: reduce) {
   .qh-crown3d__obj { animation: none; transform: rotateX(8deg); }
   .qh-crown3d[data-spin='on'] .qh-crown3d__obj { animation: none; }
+}
+
+/* ══ بوابة الزمن ══
+   آلة زمن دائرية: هالة · كواكب في مدارات بيضاوية (أمام البوابة وخلفها) · حلقة معدنية · علامات ساعة · دوّامة · الشعار.
+   كل الحركة transform/opacity فقط. */
+.qh-portal {
+  --s: min(64vw, 250px);
+  position: relative;
+  display: inline-grid;
+  justify-items: center;
+  gap: 18px;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.qh-portal-section { display: flex; justify-content: center; padding-top: 34px; padding-bottom: 6px; }
+.qh-portal__stage {
+  position: relative;
+  display: block;
+  width: var(--s);
+  height: var(--s);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.qh-portal:hover .qh-portal__stage,
+.qh-portal:focus-visible .qh-portal__stage { transform: scale(1.04); }
+.qh-portal:active .qh-portal__stage { transform: scale(0.97); }
+.qh-portal:focus-visible { outline: none; }
+.qh-portal:focus-visible .qh-portal__core { box-shadow: 0 0 0 3px #fcd350, 0 0 30px rgba(252, 211, 80, 0.6); }
+.qh-portal__glow {
+  position: absolute;
+  inset: -18%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(66, 194, 84, 0.32), rgba(252, 211, 80, 0.14) 55%, transparent);
+  animation: qh-portal-breathe 4.5s ease-in-out infinite;
+}
+@keyframes qh-portal-breathe {
+  0%, 100% { opacity: 0.6; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+/* الحلقة المعدنية: قرص بتدرج دائري تغطي الدوّامة وسطه */
+.qh-portal__ring { position: absolute; border-radius: 50%; }
+.qh-portal__ring--metal {
+  inset: 6%;
+  z-index: 2;
+  background: conic-gradient(#fcd350, #fff1b8 10%, #e2a31f 20%, #b6b1b5 32%, #ffffff 40%, #8f8a8c 50%, #42c254 62%, #189231 72%, #e2a31f 85%, #fcd350);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 26px rgba(252, 211, 80, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+  animation: qh-spin 14s linear infinite;
+}
+/* علامات الساعة: إحساس آلة الزمن */
+.qh-portal__ring--ticks {
+  inset: 12%;
+  z-index: 3;
+  background:
+    radial-gradient(circle, #050507 0 66%, transparent 67%),
+    repeating-conic-gradient(rgba(255, 246, 204, 0.9) 0 1.4deg, transparent 1.4deg 15deg),
+    #0b0b0d;
+  animation: qh-spin 40s linear infinite reverse;
+}
+.qh-portal__vortex {
+  position: absolute;
+  inset: 19%;
+  z-index: 4;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(5, 5, 7, 0.95) 0 38%, rgba(5, 5, 7, 0.2) 62%, transparent 72%),
+    conic-gradient(from 0deg, #0b4a1b, #42c254 8%, #050507 18%, #fcd350 30%, #050507 42%, #f9f5eb 52%, #050507 62%, #42c254 74%, #050507 86%, #0b4a1b);
+  filter: blur(1.5px);
+  animation: qh-spin 4.5s linear infinite;
+}
+.qh-portal__core {
+  position: absolute;
+  inset: 29%;
+  z-index: 5;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #000;
+  box-shadow: 0 0 0 2px rgba(252, 211, 80, 0.6), 0 0 22px rgba(66, 194, 84, 0.55);
+}
+.qh-portal__core img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* المدار: الميل ثابت، والعمق (أمام/خلف البوابة) يتبدل كل نصف دورة */
+.qh-portal__orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 6;
+  transform: rotate(var(--tilt));
+  animation: qh-orbit-depth var(--d) linear infinite;
+}
+.qh-portal__ox { position: absolute; animation: qh-orbit-x calc(var(--d) / 2) ease-in-out infinite alternate; }
+.qh-portal__oy { position: absolute; animation: qh-orbit-y calc(var(--d) / 2) ease-in-out infinite alternate; }
+@keyframes qh-orbit-depth {
+  0%, 49.9% { z-index: 6; }
+  50%, 100% { z-index: 1; }
+}
+@keyframes qh-orbit-x {
+  from { transform: translateX(calc(var(--a) * var(--s) * -1)); }
+  to { transform: translateX(calc(var(--a) * var(--s))); }
+}
+@keyframes qh-orbit-y {
+  from { transform: translateY(calc(var(--b) * var(--s) * -1)) scale(0.72); }
+  to { transform: translateY(calc(var(--b) * var(--s))) scale(1.15); }
+}
+.qh-portal__planet {
+  position: absolute;
+  width: calc(var(--ps) * var(--s));
+  height: calc(var(--ps) * var(--s));
+  margin: calc(var(--ps) * var(--s) / -2) 0 0 calc(var(--ps) * var(--s) / -2);
+  border-radius: 50%;
+  box-shadow: inset -2px -3px 6px rgba(0, 0, 0, 0.55);
+}
+.qh-portal__planet--gold { background: radial-gradient(circle at 35% 30%, #fff6cc, #fcd350 35%, #a86d07 85%); box-shadow: inset -2px -3px 6px rgba(0, 0, 0, 0.5), 0 0 12px rgba(252, 211, 80, 0.55); }
+.qh-portal__planet--emerald { background: radial-gradient(circle at 35% 30%, #e6fbe9, #42c254 40%, #0b4a1b 90%); box-shadow: inset -2px -3px 6px rgba(0, 0, 0, 0.5), 0 0 12px rgba(66, 194, 84, 0.6); }
+.qh-portal__planet--silver { background: radial-gradient(circle at 35% 30%, #ffffff, #d3d1d0 40%, #5f5a5c 90%); box-shadow: inset -2px -3px 6px rgba(0, 0, 0, 0.5), 0 0 10px rgba(255, 255, 255, 0.4); }
+.qh-portal__planet--red { background: radial-gradient(circle at 35% 30%, #ffd0d6, #d62238 45%, #5c0612 90%); box-shadow: inset -2px -3px 6px rgba(0, 0, 0, 0.5), 0 0 12px rgba(214, 34, 56, 0.65); }
+/* حلقة الكوكب الذهبي */
+.qh-portal__planet-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190%;
+  height: 52%;
+  border: 1.5px solid rgba(255, 241, 184, 0.85);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+}
+.qh-portal__label {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(90deg, #a5630d, #d39412 40%, #12702a);
+}
+
+/* النسخة المصغرة في الشريط العلوي: في منتصف المسافة بين زر القائمة والدائرة المركزية */
+.qh-topbar .container-qh { --pad: 20px; --bw: 46px; --orbw: 60px; }
+@media (min-width: 640px) { .qh-topbar .container-qh { --pad: 32px; } }
+@media (max-width: 419px) { .qh-topbar .container-qh { --pad: 14px; --orbw: 56px; } }
+@media (max-width: 359px) { .qh-topbar .container-qh { --pad: 12px; --orbw: 46px; --bw: 42px; } }
+.qh-portal--mini {
+  --s: 40px;
+  position: absolute;
+  top: 50%;
+  left: calc(var(--pad) + var(--bw) + (50% - var(--pad) - var(--bw) - var(--orbw) / 2) / 2);
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+@media (max-width: 359px) { .qh-portal--mini { --s: 34px; } }
+.qh-portal--mini .qh-portal__glow { inset: -30%; }
+.qh-portal--mini .qh-portal__ring--metal { inset: 4%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 10px rgba(252, 211, 80, 0.35); }
+.qh-portal--mini .qh-portal__ring--ticks { inset: 13%; }
+.qh-portal--mini .qh-portal__vortex { inset: 17%; filter: none; }
+.qh-portal--mini .qh-portal__core { inset: 27%; box-shadow: 0 0 0 1px rgba(252, 211, 80, 0.6); }
+.qh-portal--mini .qh-portal__planet { box-shadow: none; }
+
+/* ══ مشهد العبور ══ */
+.qh-warp {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 34px;
+  padding: 24px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #0d1a12 0%, #050507 55%, #000 100%);
+  animation: qh-warp-in 0.45s ease-out both;
+}
+@keyframes qh-warp-in { from { opacity: 0; } to { opacity: 1; } }
+.qh-warp__stars {
+  position: absolute;
+  inset: -20%;
+  background: url('/brand/space-stars.svg') 0 0 / 300px 300px, url('/brand/space-stars.svg') 70px 120px / 190px 190px;
+  animation: qh-warp-zoom 3.2s cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
+  opacity: 0.9;
+}
+@keyframes qh-warp-zoom { from { transform: scale(1); } to { transform: scale(3.2); opacity: 0.2; } }
+/* نفق ضوئي: حلقات تتسع من المركز */
+.qh-warp__tunnel {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 140vmax;
+  height: 140vmax;
+  margin: -70vmax 0 0 -70vmax;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 34px, rgba(66, 194, 84, 0.14) 36px, transparent 40px, transparent 70px, rgba(252, 211, 80, 0.12) 72px, transparent 76px);
+  animation: qh-warp-tunnel 3.2s cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
+}
+@keyframes qh-warp-tunnel { from { transform: scale(0.2); opacity: 0; } 20% { opacity: 1; } to { transform: scale(1.6); opacity: 0.8; } }
+.qh-portal--warp { --s: min(62vmin, 360px); z-index: 1; animation: qh-warp-portal 3.2s cubic-bezier(0.3, 0.7, 0.3, 1) forwards; }
+.qh-portal--warp .qh-portal__vortex { animation-duration: 1.2s; }
+.qh-portal--warp .qh-portal__ring--metal { animation-duration: 4s; }
+@keyframes qh-warp-portal {
+  0% { transform: scale(0.35) rotate(-20deg); opacity: 0; }
+  25% { transform: scale(1) rotate(0); opacity: 1; }
+  80% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.qh-warp__msg {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  max-width: 22ch;
+  text-align: center;
+  font-size: clamp(22px, 6vw, 34px);
+  font-weight: 700;
+  line-height: 1.7;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 28px rgba(66, 194, 84, 0.45);
+  animation: qh-warp-msg 3.2s ease-out forwards;
+}
+@keyframes qh-warp-msg {
+  0%, 12% { opacity: 0; transform: translateY(16px); }
+  30%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+.qh-warp__skip {
+  position: absolute;
+  z-index: 2;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 15px;
+  font-weight: 600;
+  color: #e9e6e3;
+}
+.qh-warp__skip:focus-visible { outline: 2px solid #fcd350; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .qh-portal__orbit, .qh-portal__ox, .qh-portal__oy, .qh-portal__glow, .qh-portal__ring, .qh-portal__vortex { animation: none; }
+  .qh-warp, .qh-warp__stars, .qh-warp__tunnel, .qh-portal--warp, .qh-warp__msg { animation: none; }
 }

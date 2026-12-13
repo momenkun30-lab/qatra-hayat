@@ -3,6 +3,8 @@ import { ArrowLeft, Headset, Info, ShieldCheck, Stethoscope } from 'lucide-react
 import Wordmark from './Wordmark';
 import CopyrightSeal from './CopyrightSeal';
 import SdGenesisFuture from './SdGenesisFuture';
+import TimePortal from './TimePortal';
+import SdgCrownFrame from './SdgCrownFrame';
 
 /** بطاقات القوالب الثلاثة بنفس لون كل قالب: زمردي · ذهبي · فضي */
 const INFO = [
@@ -14,7 +16,7 @@ const INFO = [
 /**
  * التذييل بالترتيب:
  * روابط المنصة والتنبيه المهم ← القوالب الثلاثة (الإرشادات الطبية · عن المنصة · التواصل والدعم)
- * ← إطار «حيثما تجد SD تجد المستقبل» ← قالب تطوير الشركة ← حقوق الملكية.
+ * ← إطار «حيثما تجد SD تجد المستقبل» ← بوابة الزمن ← قالب تطوير الشركة (إطار مزخرف) ← حقوق الملكية.
  */
 export default function Footer() {
   return (
@@ -70,14 +72,19 @@ export default function Footer() {
           <SdGenesisFuture />
         </div>
 
-        {/* قالب تطوير الشركة (النص كما هو) */}
-        <div className="sdg-dev">
-          <div className="container-qh">
+        {/* بوابة الزمن: بين إطار «حيثما تجد SD» وقالب تطوير الشركة */}
+        <div className="container-qh qh-portal-section">
+          <TimePortal variant="full" />
+        </div>
+
+        {/* قالب تطوير الشركة (النص كما هو) داخل إطار مزخرف بتاج ودائرة الشعار */}
+        <div className="container-qh sdg-future-section">
+          <SdgCrownFrame label="تطوير شركة أس دي جينيسس للتكنولوجيا الحديثة المحدودة" bodyClassName="sdg-dev">
             <p className="sdg-dev__ar">تطوير شركة أس دي جينيسس للتكنولوجيا الحديثة المحدودة</p>
             <p className="sdg-dev__en" dir="ltr">
               Developed by SD GENESIS for Modern Technology Co., Ltd.
             </p>
-          </div>
+          </SdgCrownFrame>
         </div>
 
         <div className="sdg-copyright">
