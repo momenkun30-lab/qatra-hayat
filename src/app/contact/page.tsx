@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
-import { Ambulance, ExternalLink, Globe, Mail, MessageCircle } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Ambulance, ArrowLeft, ExternalLink, Globe, Headset, Mail, MessageCircle } from 'lucide-react';
+import InfoTemplate from '@/components/info/InfoTemplate';
 import { SD_GENESIS_URL } from '@/lib/constants';
 
 export const metadata: Metadata = { title: 'التواصل والدعم', description: 'تواصل مع فريق قطرة حياة للدعم أو الإبلاغ عن مشكلة.' };
@@ -9,54 +11,93 @@ export default function ContactPage() {
   const whatsapp = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? '').replace(/[^\d]/g, '');
 
   return (
-    <div className="container-qh py-12 sm:py-16">
-      <div className="mx-auto max-w-xl">
-        <h1 className="text-[32px] font-bold">التواصل والدعم</h1>
-        <p className="mt-3 text-[17px] leading-8 text-ink-soft">
-          لأي مشكلة في حسابك، أو بيانات خاطئة، أو اقتراح لتطوير المنصة، نحن هنا.
-        </p>
-
-        <div className="mt-8 grid gap-3">
-          <a href={`mailto:${email}`} className="card flex items-center gap-4 p-5 transition-colors hover:border-brand/30">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-blush text-brand">
-              <Mail size={22} aria-hidden />
-            </span>
-            <span>
-              <span className="block font-bold">البريد الإلكتروني</span>
-              <span className="ltr block text-[15px] text-ink-soft">{email}</span>
-            </span>
-          </a>
-          {whatsapp && (
-            <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="card flex items-center gap-4 p-5 transition-colors hover:border-ok/30">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ok-soft text-ok">
-                <MessageCircle size={22} aria-hidden />
-              </span>
-              <span>
-                <span className="block font-bold">واتساب الدعم</span>
-                <span className="ltr block text-[15px] text-ink-soft">+{whatsapp}</span>
-              </span>
-            </a>
-          )}
-          {/* الموقع الرسمي للشركة المطورة — نفس الرابط المستخدم في بوابة الزمن */}
-          <a href={SD_GENESIS_URL} target="_blank" rel="noopener" className="card qh-company-link flex items-center gap-4 p-5">
-            <span className="qh-company-link__icon">
-              <Globe size={22} aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-bold">الموقع الرسمي لشركة <span className="ltr inline-block whitespace-nowrap">SD GENESIS</span></span>
-              <span className="ltr block truncate text-[15px] text-ink-soft">{SD_GENESIS_URL.replace(/^https:\/\/|\/$/g, '')}</span>
-            </span>
-            <ExternalLink size={18} aria-hidden className="shrink-0 text-ink-soft" />
-          </a>
-        </div>
-
-        <aside className="mt-8 flex gap-3 rounded-card border border-brand/15 bg-brand-blush/60 p-5 text-[16px] leading-8">
-          <Ambulance size={24} className="mt-1 shrink-0 text-brand" aria-hidden />
-          <p>
-            <b>في الحالات الطارئة</b> توجّه فوراً لأقرب مستشفى أو بنك دم. فريق الدعم لا يستطيع توفير الدم، والمنصة وسيلة تواصل مع المتبرعين فقط.
-          </p>
-        </aside>
+    <InfoTemplate
+      tone="contact"
+      icon={<Headset size={28} aria-hidden />}
+      title="التواصل والدعم"
+      lead={<p className="qh-tpl__lead-text">لأي مشكلة في حسابك، أو بيانات خاطئة، أو اقتراح لتطوير المنصة، نحن هنا.</p>}
+    >
+      <div className="qh-tpl__contacts">
+        <ContactCard
+          href={`mailto:${email}`}
+          kind="mail"
+          icon={<Mail size={24} aria-hidden />}
+          title="البريد الإلكتروني"
+          value={email}
+          action="أرسل رسالة"
+        />
+        {whatsapp && (
+          <ContactCard
+            href={`https://wa.me/${whatsapp}`}
+            external
+            kind="whatsapp"
+            icon={<MessageCircle size={24} aria-hidden />}
+            title="واتساب الدعم"
+            value={`+${whatsapp}`}
+            action="افتح المحادثة"
+          />
+        )}
+        {/* الموقع الرسمي للشركة المطورة — نفس الرابط المستخدم في بوابة الزمن */}
+        <ContactCard
+          href={SD_GENESIS_URL}
+          external
+          kind="site"
+          icon={<Globe size={24} aria-hidden />}
+          title={
+            <>
+              الموقع الرسمي لشركة <span className="ltr inline-block whitespace-nowrap">SD GENESIS</span>
+            </>
+          }
+          value={SD_GENESIS_URL.replace(/^https:\/\/|\/$/g, '')}
+          action="زيارة الموقع"
+        />
       </div>
-    </div>
+
+      <aside className="qh-tpl__alert">
+        <Ambulance size={26} className="qh-tpl__alerticon" aria-hidden />
+        <p>
+          <b>في الحالات الطارئة</b> توجّه فوراً لأقرب مستشفى أو بنك دم. فريق الدعم لا يستطيع توفير الدم، والمنصة وسيلة تواصل مع المتبرعين فقط.
+        </p>
+      </aside>
+    </InfoTemplate>
+  );
+}
+
+const ACTION_TONE = { mail: 'sdg-groove--gold', whatsapp: 'sdg-groove--emerald', site: 'sdg-groove--silver' } as const;
+
+function ContactCard({
+  href,
+  external,
+  kind,
+  icon,
+  title,
+  value,
+  action,
+}: {
+  href: string;
+  external?: boolean;
+  kind: keyof typeof ACTION_TONE;
+  icon: ReactNode;
+  title: ReactNode;
+  value: string;
+  action: string;
+}) {
+  return (
+    <a
+      href={href}
+      className={`qh-contact qh-contact--${kind}`}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
+      <span className="qh-contact__icon">{icon}</span>
+      <span className="qh-contact__text">
+        <span className="qh-contact__title">{title}</span>
+        <span className="qh-contact__value ltr">{value}</span>
+      </span>
+      {/* البطاقة كلها رابط؛ هذا شكل الزر فقط حتى لا يتداخل عنصران تفاعليان */}
+      <span className={`sdg-groove ${ACTION_TONE[kind]} qh-contact__btn`}>
+        {action}
+        {external ? <ExternalLink size={16} aria-hidden /> : <ArrowLeft size={16} aria-hidden />}
+      </span>
+    </a>
   );
 }
