@@ -2,12 +2,12 @@ import { Eye, EyeOff, Trash2 } from 'lucide-react';
 import AdminButton from '@/components/admin/AdminButton';
 import QuoteForm from '@/components/admin/QuoteForm';
 import { db } from '@/lib/db';
-import { Quote, type QuoteDoc } from '@/lib/models';
+import { C, list, type QuoteDoc } from '@/lib/models';
 import { QUOTE_KINDS, QUOTE_PLACEMENTS, type QuoteKind, type QuotePlacement } from '@/lib/constants';
 
 export default async function AdminContent() {
-  await db();
-  const quotes = await Quote.find().sort({ createdAt: -1 }).lean<QuoteDoc[]>();
+  const fs = await db();
+  const quotes = (await list<QuoteDoc>(fs.collection(C.quotes))).sort((a, b) => +new Date(b.createdAt ?? 0) - +new Date(a.createdAt ?? 0));
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <div className="grid content-start gap-3">
@@ -21,7 +21,7 @@ export default async function AdminContent() {
                 {q.source && ` · ${q.source}`}
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {q.placements.map((p) => (
+                {(q.placements ?? []).map((p) => (
                   <span key={p} className="badge bg-mist text-ink-soft">{QUOTE_PLACEMENTS[p as QuotePlacement]}</span>
                 ))}
               </div>

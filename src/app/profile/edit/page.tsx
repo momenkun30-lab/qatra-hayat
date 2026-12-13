@@ -5,7 +5,8 @@ import { ArrowRight } from 'lucide-react';
 import DonorForm from '@/components/DonorForm';
 import { currentUser } from '@/lib/auth';
 import { getActiveBloodTypes, getStates } from '@/lib/data';
-import { Donor, type DonorDoc } from '@/lib/models';
+import { db } from '@/lib/db';
+import { C, fromSnap, type DonorDoc } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'تعديل بياناتي', robots: { index: false } };
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: 'تعديل بياناتي', robots: 
 export default async function EditProfilePage() {
   const user = await currentUser();
   if (!user) redirect('/login?next=/profile/edit');
-  const donor = await Donor.findOne({ userId: user._id }).lean<DonorDoc>();
+  const donor = fromSnap<DonorDoc>(await (await db()).collection(C.donors).doc(user._id).get());
   if (!donor) redirect('/register');
   const [states, bloodTypes] = await Promise.all([getStates(), getActiveBloodTypes()]);
 

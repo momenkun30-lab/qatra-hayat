@@ -1,12 +1,12 @@
 import { db } from './db';
-import { Donation, Donor } from './models';
+import { C, list, type DonorDoc } from './models';
 import { BLOOD_TYPES } from './constants';
 import { publicDisplayName } from './phone';
 
 /**
  * إحصائيات الصفحة الرئيسية — من قاعدة البيانات الفعلية فقط، بلا أي أرقام ثابتة.
- * - لوحة الأكثر تبرعاً: التبرعات «المؤكدة» فقط (المعلّقة والمرفوضة لا تُحتسب)،
- *   ولا يظهر اسم المتبرع إلا بموافقته الصريحة (showOnLeaderboard)، والموقوفون مستبعدون.
+ * - لوحة الأكثر تبرعاً: عدّاد التبرعات «المؤكدة» لكل متبرع (يُحدَّث داخل معاملة عند تأكيد الإدارة)،
+ *   ولا يظهر الاسم إلا بموافقة صريحة (showOnLeaderboard)، والموقوفون مستبعدون.
  * - فصائل الدم: عدد المتبرعين المسجلين غير الموقوفين لكل فصيلة.
  * أي خطأ في الاتصال يعيد null فتعرض الواجهة رسالة بدل أرقام غير صحيحة.
  */
@@ -23,31 +23,26 @@ export type BloodStat = { type: string; count: number };
 
 export async function getLeaderboard(limit = 10): Promise<LeaderRow[] | null> {
   try {
-    await db();
-    const rows = await Donation.aggregate<{
-      count: number;
-      reachedAt: Date;
-      donor: { fullName: string; bloodType: string; showOnLeaderboard?: boolean };
-    }>([
-      { $match: { status: 'confirmed' } },
-      { $group: { _id: '$donorId', count: { $sum: 1 }, reachedAt: { $max: '$donatedAt' } } },
-      { $lookup: { from: 'donors', localField: '_id', foreignField: '_id', as: 'donor' } },
-      { $unwind: '$donor' },
-      { $match: { 'donor.suspended': { $ne: true } } },
+    const fs = await db();
+    // حقل واحد في الفلترة والترتيب: يكفيه الفهرس التلقائي
+    const rows = await list<DonorDoc>(
+      fs.collection(C.donors).where('confirmedDonations', '>', 0).orderBy('confirmedDonations', 'desc').limit(limit * 6),
+    );
+    const reached = (d: DonorDoc) => (d.lastConfirmedDonationAt ? new Date(d.lastConfirmedDonationAt).getTime() : 0);
+    return rows
+      .filter((d) => !d.suspended)
       // الأكثر تبرعاً أولاً؛ وعند التساوي: من وصل إلى هذا العدد أولاً
-      { $sort: { count: -1, reachedAt: 1 } },
-      { $limit: limit },
-      { $project: { _id: 0, count: 1, reachedAt: 1, 'donor.fullName': 1, 'donor.bloodType': 1, 'donor.showOnLeaderboard': 1 } },
-    ]);
-    return rows.map((r, i) => {
-      const shown = r.donor.showOnLeaderboard === true;
-      return {
-        rank: i + 1,
-        name: shown ? publicDisplayName(r.donor.fullName) : null,
-        bloodType: shown ? r.donor.bloodType : null,
-        count: r.count,
-      };
-    });
+      .sort((a, b) => b.confirmedDonations - a.confirmedDonations || reached(a) - reached(b))
+      .slice(0, limit)
+      .map((d, i) => {
+        const shown = d.showOnLeaderboard === true;
+        return {
+          rank: i + 1,
+          name: shown ? publicDisplayName(d.fullName) : null,
+          bloodType: shown ? d.bloodType : null,
+          count: d.confirmedDonations,
+        };
+      });
   } catch {
     return null;
   }
@@ -55,13 +50,14 @@ export async function getLeaderboard(limit = 10): Promise<LeaderRow[] | null> {
 
 export async function getBloodStats(): Promise<{ total: number; types: BloodStat[] } | null> {
   try {
-    await db();
-    const rows = await Donor.aggregate<{ _id: string; n: number }>([
-      { $match: { suspended: { $ne: true } } },
-      { $group: { _id: '$bloodType', n: { $sum: 1 } } },
-    ]);
-    const map = new Map<string, number>(rows.map((r) => [r._id, r.n]));
-    const types = BLOOD_TYPES.map((type) => ({ type, count: map.get(type) ?? 0 }));
+    const fs = await db();
+    // عدّ مباشر في Firestore (لا يقرأ المستندات نفسها)
+    const types = await Promise.all(
+      BLOOD_TYPES.map(async (type) => {
+        const snap = await fs.collection(C.donors).where('bloodType', '==', type).where('suspended', '==', false).count().get();
+        return { type, count: snap.data().count };
+      }),
+    );
     return { total: types.reduce((s, t) => s + t.count, 0), types };
   } catch {
     return null;

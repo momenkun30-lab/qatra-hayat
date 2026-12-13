@@ -1,19 +1,20 @@
 import { Ban, Check, X } from 'lucide-react';
 import AdminButton from '@/components/admin/AdminButton';
 import { db } from '@/lib/db';
-import { Donor, Report, type DonorDoc, type ReportDoc } from '@/lib/models';
+import { C, list, type ReportDoc } from '@/lib/models';
+import { allDonors, time } from '@/lib/admin-data';
 import { REPORT_REASONS, type ReportReason } from '@/lib/constants';
 import { formatDate } from '@/lib/format';
 import { formatPhone } from '@/lib/phone';
 
 export default async function AdminReports({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const sp = await searchParams;
-  const status = sp.status === 'closed' ? { $in: ['resolved', 'dismissed'] } : 'open';
-  await db();
-  const reports = await Report.find({ status }).sort({ createdAt: -1 }).limit(100).lean<ReportDoc[]>();
-  const donors = new Map(
-    (await Donor.find({ _id: { $in: reports.map((r) => r.donorId) } }).lean<DonorDoc[]>()).map((d) => [String(d._id), d]),
-  );
+  const statuses = sp.status === 'closed' ? ['resolved', 'dismissed'] : ['open'];
+  const fs = await db();
+  const reports = (await list<ReportDoc>(fs.collection(C.reports).where('status', 'in', statuses)))
+    .sort((a, b) => time(b.createdAt) - time(a.createdAt))
+    .slice(0, 100);
+  const donors = new Map((await allDonors()).map((d) => [d._id, d]));
 
   return (
     <div className="grid gap-4">

@@ -45,13 +45,13 @@ export const statusSchema = z.object({
 });
 
 export const reportSchema = z.object({
-  donorId: z.string().regex(/^[a-f0-9]{24}$/),
+  donorId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
   reason: z.enum(Object.keys(REPORT_REASONS) as [keyof typeof REPORT_REASONS, ...(keyof typeof REPORT_REASONS)[]]),
   note: z.string().trim().max(500).optional().default(''),
 });
 
 export const revealSchema = z.object({
-  donorId: z.string().regex(/^[a-f0-9]{24}$/),
+  donorId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
   token: z.string().max(4096).optional(),
 });
 
@@ -70,7 +70,8 @@ export const quoteSchema = z
     path: ['source'],
   });
 
-export const objectId = z.string().regex(/^[a-f0-9]{24}$/);
+/** معرّف مستند Firestore (معرّف المستخدم أو المعرّف التلقائي) */
+export const objectId = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 
 export const donationReviewSchema = z.object({
   status: z.enum(['confirmed', 'rejected']),

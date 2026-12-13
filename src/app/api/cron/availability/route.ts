@@ -1,6 +1,6 @@
 import { json } from '@/lib/api';
 import { db } from '@/lib/db';
-import { Donor, User } from '@/lib/models';
+import { C, fromSnap, list, type DonorDoc, type UserDoc } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,21 +13,17 @@ export async function GET(req: Request) {
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
     return json({ ok: false }, 401);
   }
-  await db();
-  const due = await Donor.find({
-    awaitingConfirm: true,
-    unavailableUntil: { $lte: new Date() },
-    availableNotifiedAt: null,
-  })
-    .select('userId fullName')
-    .limit(500)
-    .lean();
+  const fs = await db();
+  const now = Date.now();
+  const due = (await list<DonorDoc>(fs.collection(C.donors).where('awaitingConfirm', '==', true)))
+    .filter((d) => !d.availableNotifiedAt && d.unavailableUntil && new Date(d.unavailableUntil).getTime() <= now)
+    .slice(0, 500);
 
   let emailed = 0;
   for (const d of due) {
-    const user = await User.findById(d.userId).select('email').lean();
+    const user = fromSnap<UserDoc>(await fs.collection(C.users).doc(d.userId).get());
     if (user?.email && (await sendAvailableEmail(user.email, d.fullName.split(' ')[0]))) emailed++;
-    await Donor.updateOne({ _id: d._id }, { availableNotifiedAt: new Date() });
+    await fs.collection(C.donors).doc(d._id).update({ availableNotifiedAt: new Date() });
   }
   return json({ ok: true, due: due.length, emailed });
 }

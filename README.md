@@ -9,33 +9,39 @@
 - لوحة إدارة مخفية: المتبرعون، الحسابات، البلاغات، الولايات والتجاور، الفصائل، النصوص، سجل الإجراءات.
 
 ## التقنيات
-Next.js 15 (App Router) · TypeScript · Tailwind CSS · MongoDB Atlas + Mongoose · NextAuth (Google) · Zod · Vercel Cron.
+Next.js 15 (App Router) · TypeScript · Tailwind CSS · Firebase (Authentication + Firestore عبر Firebase Admin على الخادم فقط) · Zod · Vercel Cron.
 
 ## خطوات الإطلاق (من الجوال)
 
-### 1. قاعدة البيانات — MongoDB Atlas
-1. أنشئ Cluster مجاني (أو استخدم الموجود) وقاعدة باسم `qatra-hayat`.
-2. Database Access: أنشئ مستخدماً بكلمة مرور.
-3. Network Access: أضف `0.0.0.0/0` (مطلوب لـ Vercel).
-4. انسخ رابط الاتصال إلى `MONGODB_URI`.
+### 1. Firebase Console (console.firebase.google.com)
+1. **Add project** باسم `qatra-hayat` (يمكن إيقاف Google Analytics).
+2. **Authentication ← Get started ← Sign-in method ← Google ← Enable**، واختر بريد الدعم، ثم Save.
+3. **Authentication ← Settings ← Authorized domains ← Add domain**: أضف نطاق موقعك، مثل `qatra-hayat.vercel.app`.
+4. **Firestore Database ← Create database**: اختر **Production mode** وموقعاً قريباً (مثل `eur3` أو `europe-west`).
+5. **Firestore ← Rules**: الصق محتوى ملف `firestore.rules` (يمنع أي وصول مباشر من المتصفحات) ثم **Publish**.
+6. **⚙️ Project settings ← General ← Your apps ← أيقونة الويب `</>`**: سجّل تطبيقاً باسم «قطرة حياة» وانسخ `apiKey` و`authDomain` و`projectId` و`appId`.
+7. **⚙️ Project settings ← Service accounts ← Generate new private key**: يُنزَّل ملف JSON — هذا مفتاح سري، لا ترسله لأحد ولا ترفعه إلى GitHub.
 
 > الولايات الـ18 والفصائل والنصوص الموثقة تُضاف تلقائياً عند أول تشغيل. لا توجد أي بيانات متبرعين وهمية.
+> كل الاستعلامات مصممة لتعمل بالفهارس التلقائية، فلا تحتاج إلى إنشاء أي فهرس (Index) يدوياً.
 
-### 2. تسجيل الدخول — Google Cloud Console
-1. APIs & Services ← OAuth consent screen: اختر External، واكتب اسم التطبيق «قطرة حياة».
-2. Credentials ← Create Credentials ← OAuth client ID ← Web application.
-3. Authorized JavaScript origins: `https://YOUR-DOMAIN`
-4. Authorized redirect URIs: `https://YOUR-DOMAIN/api/auth/callback/google`
-5. انسخ Client ID و Client Secret.
-6. اضغط **Publish app** في شاشة الموافقة حتى يستطيع أي شخص الدخول.
+### 2. Vercel ← Settings ← Environment Variables
+| المتغير | القيمة |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | محتوى ملف JSON الخاص بحساب الخدمة **كاملاً** (من `{` إلى `}`) |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | قيمة `apiKey` |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | قيمة `authDomain` |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | قيمة `projectId` |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | قيمة `appId` |
+| `APP_SECRET` و`CRON_SECRET` | نص عشوائي طويل (32 حرفاً أو أكثر) لكل منهما |
+| `ADMIN_EMAILS` | بريد Google الخاص بك ليصبح حسابك مديراً تلقائياً |
 
-### 3. Vercel
-1. Import المستودع من GitHub.
-2. Settings ← Environment Variables: أضف كل المتغيرات من `.env.example`.
-   - `NEXTAUTH_SECRET` و`CRON_SECRET`: نص عشوائي طويل (32 حرفاً أو أكثر).
-   - `NEXTAUTH_URL`: رابط الموقع النهائي بدون `/` في آخره.
-   - `ADMIN_EMAILS`: بريد Google الخاص بك ليصبح حسابك مديراً تلقائياً.
-3. Deploy. مهمة Cron اليومية مفعّلة عبر `vercel.json`.
+ثم **Deployments ← ⋯ ← Redeploy**. مهمة Cron اليومية مفعّلة عبر `vercel.json`.
+المتغيرات القديمة (`MONGODB_URI` و`GOOGLE_CLIENT_ID` و`GOOGLE_CLIENT_SECRET` و`NEXTAUTH_URL` و`NEXTAUTH_SECRET`) لم تعد مستخدمة ويمكن حذفها.
+
+### 3. أين ترى البيانات؟
+- **لوحة إدارة الموقع** `/admin`: المتبرعون، الحسابات، التبرعات، البلاغات، الولايات، الفصائل، المحتوى.
+- **Firebase Console**: المستخدمون في Authentication ← Users، والبيانات الخام في Firestore Database ← Data.
 
 ### 4. اختياري
 - **Cloudflare Turnstile** (حماية الأرقام من البوتات): أنشئ Widget وضع المفتاحين `NEXT_PUBLIC_TURNSTILE_SITE_KEY` و`TURNSTILE_SECRET_KEY`، وأضف نطاقك في إعدادات الـ Widget.

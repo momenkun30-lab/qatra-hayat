@@ -1,7 +1,8 @@
 import { Check, X } from 'lucide-react';
 import AdminButton from '@/components/admin/AdminButton';
 import { db } from '@/lib/db';
-import { Donation, Donor, type DonationDoc, type DonorDoc } from '@/lib/models';
+import { C, list, type DonationDoc } from '@/lib/models';
+import { allDonors, time } from '@/lib/admin-data';
 import { DONATION_TYPES, type DonationType } from '@/lib/constants';
 import { formatDate } from '@/lib/format';
 
@@ -15,15 +16,17 @@ const TABS = [
 export default async function AdminDonations({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const sp = await searchParams;
   const status = TABS.some((t) => t.key === sp.status) ? (sp.status as (typeof TABS)[number]['key']) : 'pending';
-  await db();
-  const donations = await Donation.find({ status }).sort({ createdAt: status === 'pending' ? 1 : -1 }).limit(100).lean<DonationDoc[]>();
-  const donorIds = [...new Set(donations.map((d) => String(d.donorId)))];
-  const [donors, history] = await Promise.all([
-    Donor.find({ _id: { $in: donorIds } }).select('fullName bloodType suspended').lean<DonorDoc[]>(),
-    // آخر تبرع مؤكد سابق لكل متبرع: يساعد على كشف التسجيل المتقارب جداً
-    Donation.find({ donorId: { $in: donorIds }, status: 'confirmed' }).select('donorId donatedAt').sort({ donatedAt: -1 }).lean<DonationDoc[]>(),
+  const fs = await db();
+  const donations = (await list<DonationDoc>(fs.collection(C.donations).where('status', '==', status)))
+    .sort((a, b) => (status === 'pending' ? time(a.createdAt) - time(b.createdAt) : time(b.createdAt) - time(a.createdAt)))
+    .slice(0, 100);
+  const [donors, confirmed] = await Promise.all([
+    allDonors(),
+    // التبرعات المؤكدة السابقة: تساعد على كشف التسجيل المتقارب جداً
+    status === 'pending' ? list<DonationDoc>(fs.collection(C.donations).where('status', '==', 'confirmed')) : Promise.resolve([] as DonationDoc[]),
   ]);
-  const byId = new Map<string, DonorDoc>(donors.map((d) => [String(d._id), d]));
+  const history = confirmed.sort((a, b) => time(b.donatedAt) - time(a.donatedAt));
+  const byId = new Map(donors.map((d) => [d._id, d]));
 
   return (
     <div className="grid gap-4">

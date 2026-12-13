@@ -1,27 +1,17 @@
 import AdminButton from '@/components/admin/AdminButton';
 import { db } from '@/lib/db';
-import { BloodTypeModel, Donor } from '@/lib/models';
+import { C, list, type BloodTypeDoc } from '@/lib/models';
+import { allDonors, countBy, isAvailableNow } from '@/lib/admin-data';
 
 export default async function AdminBloodTypes() {
-  await db();
+  const fs = await db();
   const now = new Date();
-  const [types, totals, available] = await Promise.all([
-    BloodTypeModel.find().sort({ order: 1 }).lean(),
-    Donor.aggregate<{ _id: string; n: number }>([{ $group: { _id: '$bloodType', n: { $sum: 1 } } }]),
-    Donor.aggregate<{ _id: string; n: number }>([
-      {
-        $match: {
-          visible: true,
-          suspended: false,
-          awaitingConfirm: { $ne: true },
-          $or: [{ unavailableUntil: null }, { unavailableUntil: { $lte: now } }],
-        },
-      },
-      { $group: { _id: '$bloodType', n: { $sum: 1 } } },
-    ]),
+  const [types, donors] = await Promise.all([
+    list<BloodTypeDoc>(fs.collection(C.bloodTypes)).then((r) => r.sort((a, b) => a.order - b.order)),
+    allDonors(),
   ]);
-  const t = new Map(totals.map((x) => [x._id, x.n]));
-  const a = new Map(available.map((x) => [x._id, x.n]));
+  const t = countBy(donors, (d) => d.bloodType);
+  const a = countBy(donors.filter((d) => isAvailableNow(d, now)), (d) => d.bloodType);
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">

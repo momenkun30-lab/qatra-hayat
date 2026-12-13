@@ -1,12 +1,10 @@
 import StateEditor from '@/components/admin/StateEditor';
 import { getStates } from '@/lib/data';
-import { Donor } from '@/lib/models';
+import { allDonors, countBy } from '@/lib/admin-data';
 
 export default async function AdminStates() {
   const states = await getStates(true);
-  const counts = new Map(
-    (await Donor.aggregate<{ _id: string; n: number }>([{ $group: { _id: '$stateCode', n: { $sum: 1 } } }])).map((c) => [c._id, c.n]),
-  );
+  const counts = countBy(await allDonors(), (d) => d.stateCode);
   return (
     <div className="grid gap-4">
       <p className="rounded-card bg-nile-soft p-4 text-[15px] leading-7">

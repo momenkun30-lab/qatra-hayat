@@ -1,13 +1,17 @@
 const isDev = process.env.NODE_ENV !== 'production';
 
+// تسجيل الدخول عبر Firebase (Google) يحتاج هذه النطاقات فقط
+const FIREBASE_AUTH = 'https://*.firebaseapp.com https://*.web.app https://accounts.google.com';
+const FIREBASE_API = 'https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://apis.google.com';
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://challenges.cloudflare.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://challenges.cloudflare.com https://apis.google.com https://www.gstatic.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://lh3.googleusercontent.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://challenges.cloudflare.com",
-  'frame-src https://challenges.cloudflare.com',
+  `connect-src 'self' https://challenges.cloudflare.com ${FIREBASE_API}`,
+  `frame-src https://challenges.cloudflare.com ${FIREBASE_AUTH}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self' https://accounts.google.com",
@@ -18,7 +22,7 @@ const csp = [
 const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  serverExternalPackages: ['mongoose'],
+  serverExternalPackages: ['firebase-admin'],
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'lh3.googleusercontent.com' }],
   },

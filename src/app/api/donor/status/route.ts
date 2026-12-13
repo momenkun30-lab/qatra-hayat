@@ -1,5 +1,6 @@
 import { fail, guardUser, json, readJson } from '@/lib/api';
-import { Donor } from '@/lib/models';
+import { db } from '@/lib/db';
+import { C, fromSnap, type DonorDoc } from '@/lib/models';
 import { statusSchema } from '@/lib/validation';
 
 /**
@@ -12,24 +13,25 @@ export async function POST(req: Request) {
   const parsed = statusSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail('طلب غير صالح');
 
-  const donor = await Donor.findOne({ userId: g.user._id });
+  const fs = await db();
+  const ref = fs.collection(C.donors).doc(g.user._id);
+  const donor = fromSnap<DonorDoc>(await ref.get());
   if (!donor) return fail('لا يوجد ملف متبرع', 404);
 
   const now = new Date();
   switch (parsed.data.action) {
     case 'confirm':
-      if (donor.unavailableUntil && donor.unavailableUntil.getTime() > now.getTime()) {
+      if (donor.unavailableUntil && new Date(donor.unavailableUntil).getTime() > now.getTime()) {
         return fail('فترة الراحة لم تنتهِ بعد. سلامتك أولاً.', 409);
       }
-      donor.set({ awaitingConfirm: false, lastConfirmedAt: now });
+      await ref.update({ awaitingConfirm: false, lastConfirmedAt: now, updatedAt: now });
       break;
     case 'show':
-      donor.set({ visible: true, lastConfirmedAt: now });
+      await ref.update({ visible: true, lastConfirmedAt: now, updatedAt: now });
       break;
     case 'hide':
-      donor.set({ visible: false });
+      await ref.update({ visible: false, updatedAt: now });
       break;
   }
-  await donor.save();
   return json({ ok: true });
 }
