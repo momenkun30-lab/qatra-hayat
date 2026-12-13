@@ -796,6 +796,7 @@
 .sdg-board {
   --t: 5px;
   --r: 26px;
+  --seal: 76px;
   position: relative;
   padding: var(--t);
   border-radius: var(--r);
@@ -812,8 +813,15 @@
     0 36px 60px -36px rgba(0, 0, 0, 0.75);
 }
 @media (min-width: 640px) {
-  .sdg-board { --t: 7px; --r: 30px; }
+  .sdg-board { --t: 7px; --r: 30px; --seal: 92px; }
 }
+/* دائرة شعار AL RED LINE على الحافة العلوية: تترك لها مساحة فوق اللوحة وداخلها */
+.sdg-board--sealed { margin-top: calc(var(--seal) / 2 + 8px); }
+.sdg-board--sealed .sdg-board__inner { padding-top: calc(var(--seal) / 2 + 22px); }
+.sdg-seal--top { top: 0; bottom: auto; transform: translate(-50%, -50%); }
+/* الشعار مربع: نصغّره قليلاً داخل الدائرة حتى لا تُقص حروف AL RED LINE */
+.sdg-seal--alr .qh-orb__core { background: radial-gradient(circle at 40% 30%, #d9d9dc, #8f8f94 70%, #3a3a3e); }
+.sdg-seal--alr .qh-orb__core img { width: 88%; height: 88%; border-radius: 22%; object-fit: contain; }
 .sdg-board__inner {
   position: relative;
   overflow: hidden;
@@ -842,7 +850,6 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
-.sdg-board__logo { border-radius: 8px; }
 .sdg-board__brandname {
   font-family: var(--font-brand), 'Arial Black', system-ui, sans-serif;
   font-weight: 900;

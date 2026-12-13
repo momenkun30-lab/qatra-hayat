@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import { Crown, Droplet, Info, Medal } from 'lucide-react';
-import OptionalLogo from './OptionalLogo';
 import type { LeaderRow } from '@/lib/stats';
 
-/** شعار AL RED LINE الأصلي يوضع في هذا المسار كما هو (بدون إعادة رسم أو تعديل) */
+/** شعار AL RED LINE الأصلي كما هو (بدون إعادة رسم أو تعديل) */
 const AL_RED_LINE_LOGO = '/brand/al-red-line-logo.png';
 const HIDDEN_NAME = 'متبرع فضّل إخفاء اسمه';
 
@@ -26,11 +25,25 @@ export default function DonorLeaderboard({ rows }: { rows: LeaderRow[] | null })
   const rest = rows?.slice(3) ?? [];
 
   return (
-    <div className="sdg-board" id="leaderboard">
+    <div className="sdg-board sdg-board--sealed" id="leaderboard">
+      {/* دائرة الشعار بنفس تصميم دائرة SD GENESIS: في منتصف الحافة العلوية، نصفها داخل الإطار ونصفها خارجه */}
+      <div className="sdg-seal sdg-seal--top sdg-seal--alr">
+        <span className="qh-orb">
+          <span aria-hidden className="qh-orb__halo" />
+          <span aria-hidden className="qh-orb__ring qh-orb__ring--outer" />
+          <span aria-hidden className="qh-orb__ring qh-orb__ring--tilt-a" />
+          <span aria-hidden className="qh-orb__ring qh-orb__ring--tilt-b" />
+          <span aria-hidden className="qh-orb__sheen" />
+          <span className="qh-orb__core">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={AL_RED_LINE_LOGO} alt="AL RED LINE" width={192} height={192} loading="lazy" decoding="async" />
+          </span>
+        </span>
+      </div>
+
       <div className="sdg-board__inner">
         <header className="sdg-board__head">
           <div className="sdg-board__brand" dir="ltr">
-            <OptionalLogo src={AL_RED_LINE_LOGO} alt="AL RED LINE" height={40} className="sdg-board__logo" />
             <span className="sdg-board__brandname">AL RED LINE</span>
           </div>
           <h2 className="sdg-board__title">أكثر 10 أشخاص تبرعاً بالدم عبر منصة قطرة حياة</h2>
