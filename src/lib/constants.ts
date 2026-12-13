@@ -62,3 +62,6 @@ export type QuoteKind = keyof typeof QUOTE_KINDS;
 export const REVEAL_LIMIT_PER_HOUR = 10;
 /** عدد البلاغات من أجهزة مختلفة الذي يوقف البطاقة حتى المراجعة */
 export const REPORTS_TO_SUSPEND = 3;
+
+/** الموقع الرسمي لشركة SD GENESIS — مصدر واحد لكل روابط الشركة في المنصة (التواصل، بوابة الزمن) */
+export const SD_GENESIS_URL = 'https://sd-genesis.vercel.app/';

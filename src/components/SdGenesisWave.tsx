@@ -1,34 +1,22 @@
-import type { CSSProperties } from 'react';
-
 /**
- * عبارة FROM SD GENESIS بتدرج موجي معدني: الذهبي والفضي والأخضر الزمردي تتبادل مواقعها
- * بين الحروف باستمرار، وكل حرف يتأخر قليلاً عن الذي قبله فتمر الموجة من اليسار إلى اليمين.
- * لا يغيّر الخط أو حجمه أو سماكته (يرثها من العنصر الأب)؛ التأثير لوني فقط.
- * palette: bright للخلفيات الداكنة · deep (درجات أعمق من نفس الشعار) للخلفيات الفاتحة حفاظاً على وضوح القراءة.
+ * عبارة FROM SD GENESIS بتدرج معدني متصل يعبر العبارة كاملة:
+ * يصل الذهبي أولاً إلى بداية FROM، يتبعه الفضي ثم الأخضر الزمردي، وتستمر الموجة إلى SD ثم GENESIS
+ * وتتكرر بلا توقف، مع لمعة ضوئية تعبر الحروف. الخط وحجمه وسماكته تُورث من العنصر الأب.
+ * palette: bright للخلفيات الداكنة · deep (درجات أعمق من ألوان الشعار نفسها) للخلفيات الفاتحة.
+ * direction: ltr = من اليسار إلى اليمين (الافتراضي) · rtl = من اليمين إلى اليسار.
  */
-const TEXT = 'FROM SD GENESIS';
-
 export default function SdGenesisWave({
   className = '',
   palette = 'bright',
+  direction = 'ltr',
 }: {
   className?: string;
   palette?: 'bright' | 'deep';
+  direction?: 'ltr' | 'rtl';
 }) {
   return (
-    <span className={`sdg-wave sdg-wave--${palette} ${className}`}>
-      <span className="sr-only">{TEXT}</span>
-      <span aria-hidden>
-        {Array.from(TEXT).map((ch, i) =>
-          ch === ' ' ? (
-            <span key={i}>{' '}</span>
-          ) : (
-            <span key={i} className="sdg-wave__ch" style={{ '--i': i } as CSSProperties}>
-              {ch}
-            </span>
-          ),
-        )}
-      </span>
+    <span dir="ltr" className={`sdg-wave sdg-wave--${palette} ${direction === 'rtl' ? 'sdg-wave--rtl' : ''} ${className}`}>
+      FROM SD GENESIS
     </span>
   );
 }

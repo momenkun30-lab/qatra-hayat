@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 
 /**
  * شريط FROM SD GENESIS الثابت أسفل الشاشة (شاشة تسجيل الدخول) بخلفية سوداء.
@@ -9,10 +9,6 @@ import { useEffect, useRef, type CSSProperties } from 'react';
  * - حجم خط متوسط يتبع عرض الشاشة، وحارس قياس يصغّره إن لزم حتى لا يخرج حرف عن الشاشة.
  */
 const WORDS = ['FROM', 'SD', 'GENESIS'] as const;
-/** ترتيب كل حرف داخل العبارة كاملة (مع المسافات) لتوقيت الموجة */
-const OFFSETS = [0, 5, 8] as const;
-/** ترتيب معكوس: الموجة في الشريط السفلي تسير من اليمين إلى اليسار */
-const LAST = 14;
 
 export default function SdGenesisStrip() {
   const barRef = useRef<HTMLDivElement>(null);
@@ -58,14 +54,10 @@ export default function SdGenesisStrip() {
   return (
     <div ref={barRef} className="sdg-strip" dir="ltr">
       <span className="sr-only">FROM SD GENESIS</span>
-      <p ref={textRef} className="sdg-strip__text sdg-wave sdg-wave--bright" aria-hidden>
+      <p ref={textRef} className="sdg-strip__text sdg-wave sdg-wave--bright sdg-wave--rtl" aria-hidden>
         {WORDS.flatMap((word, w) => [
           ...(w > 0 ? [<span key={`g${w}`} className="sdg-strip__gap" />] : []),
-          ...Array.from(word).map((ch, i) => (
-            <span key={`${w}-${i}`} className="sdg-wave__ch" style={{ '--i': LAST - (OFFSETS[w] + i) } as CSSProperties}>
-              {ch}
-            </span>
-          )),
+          ...Array.from(word).map((ch, i) => <span key={`${w}-${i}`}>{ch}</span>),
         ])}
       </p>
     </div>

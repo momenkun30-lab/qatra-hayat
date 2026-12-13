@@ -91,7 +91,8 @@ function ChoiceCard(props: { href: string; tone: 'primary' | 'calm'; icon: React
       </span>
       <span className="relative mt-5 text-[22px] font-bold leading-8">{props.title}</span>
       <span className={`relative mt-2 text-[16px] leading-7 ${primary ? 'text-white/85' : 'text-ink-soft'}`}>{props.body}</span>
-      <span className={`relative mt-6 inline-flex items-center gap-2 text-[16px] font-semibold ${primary ? 'text-white' : 'text-brand'}`}>
+      {/* زر بإطار محفور: ذهبي للبحث، فضي للتسجيل — البطاقة كلها رابط فلا تتغير الوجهة */}
+      <span className={`sdg-groove ${primary ? 'sdg-groove--gold' : 'sdg-groove--silver'} relative mt-6 self-start`}>
         {props.cta}
         <ArrowLeft size={18} className="transition-transform duration-200 group-hover:-translate-x-1" aria-hidden />
       </span>

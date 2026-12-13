@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { Ambulance, Mail, MessageCircle } from 'lucide-react';
+import { Ambulance, ExternalLink, Globe, Mail, MessageCircle } from 'lucide-react';
+import { SD_GENESIS_URL } from '@/lib/constants';
 
 export const metadata: Metadata = { title: 'التواصل والدعم', description: 'تواصل مع فريق قطرة حياة للدعم أو الإبلاغ عن مشكلة.' };
 
@@ -36,6 +37,17 @@ export default function ContactPage() {
               </span>
             </a>
           )}
+          {/* الموقع الرسمي للشركة المطورة — نفس الرابط المستخدم في بوابة الزمن */}
+          <a href={SD_GENESIS_URL} target="_blank" rel="noopener" className="card qh-company-link flex items-center gap-4 p-5">
+            <span className="qh-company-link__icon">
+              <Globe size={22} aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold">الموقع الرسمي لشركة <span className="ltr inline-block whitespace-nowrap">SD GENESIS</span></span>
+              <span className="ltr block truncate text-[15px] text-ink-soft">{SD_GENESIS_URL.replace(/^https:\/\/|\/$/g, '')}</span>
+            </span>
+            <ExternalLink size={18} aria-hidden className="shrink-0 text-ink-soft" />
+          </a>
         </div>
 
         <aside className="mt-8 flex gap-3 rounded-card border border-brand/15 bg-brand-blush/60 p-5 text-[16px] leading-8">

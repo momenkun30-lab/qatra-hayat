@@ -18,7 +18,7 @@ export default function DropMark({ size = 40, className, sunClassName, label = '
       viewBox="0 0 64 80"
       role="img"
       aria-label={label}
-      className={className}
+      className={`qh-drop ${className ?? ''}`}
     >
       <defs>
         <radialGradient id="qh-drop-g" cx="38%" cy="34%" r="78%">
@@ -34,6 +34,8 @@ export default function DropMark({ size = 40, className, sunClassName, label = '
           <path d={DROP} />
         </clipPath>
       </defs>
+      {/* نبضة قلب هادئة: الشكل والألوان كما هي، يتغير الحجم قليلاً ثم يعود */}
+      <g className="qh-drop-beat">
       <path d={DROP} fill="url(#qh-drop-g)" />
       <g clipPath="url(#qh-drop-c)">
         <circle className={sunClassName} cx="32" cy="60" r="9.5" fill="#FFF4F2" />
@@ -41,6 +43,7 @@ export default function DropMark({ size = 40, className, sunClassName, label = '
         <rect x="10" y="59.3" width="44" height="1.4" rx="0.7" fill="#FFE3E1" opacity="0.9" />
       </g>
       <ellipse cx="21.5" cy="38" rx="4.2" ry="10" fill="#fff" opacity="0.32" transform="rotate(24 21.5 38)" />
+      </g>
     </svg>
   );
 }
