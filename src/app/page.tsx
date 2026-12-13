@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { ArrowLeft, HandHeart, Lock, PhoneCall, Search, ShieldCheck, UserPlus } from 'lucide-react';
+import { ArrowLeft, HandHeart, Search } from 'lucide-react';
 import IntroGate from '@/components/IntroGate';
-import DropMark from '@/components/DropMark';
-import QuoteCard from '@/components/QuoteCard';
 import ArteryTitle from '@/components/ArteryTitle';
 import SdGenesisShowcase from '@/components/SdGenesisShowcase';
 import { pickQuote } from '@/lib/data';
+import { getBloodStats, getLeaderboard } from '@/lib/stats';
+import DonorLeaderboard from '@/components/stats/DonorLeaderboard';
+import BloodStats from '@/components/stats/BloodStats';
+import WorkflowMap from '@/components/stats/WorkflowMap';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +22,7 @@ const ABOUT_REST = [
 ];
 
 export default async function HomePage() {
-  const [introQuote, homeQuote] = await Promise.all([pickQuote('intro'), pickQuote('home')]);
+  const [introQuote, leaders, bloodStats] = await Promise.all([pickQuote('intro'), getLeaderboard(), getBloodStats()]);
 
   return (
     <>
@@ -57,36 +59,16 @@ export default async function HomePage() {
         <SdGenesisShowcase lead={ABOUT_LEAD} rest={ABOUT_REST} />
       </section>
 
-      {/* ── نص ملهم ───────────────────────────────── */}
-      <section className="container-qh mt-12">
-        <div className="mx-auto max-w-2xl">
-          <QuoteCard quote={homeQuote} />
+      {/* ── القسم السفلي: لوحة AL RED LINE · فصائل الدم · خريطة طريقة العمل ── */}
+      <section className="container-qh sdg-stats-section" aria-label="إحصائيات قطرة حياة">
+        <div className="mx-auto grid max-w-4xl gap-10">
+          <DonorLeaderboard rows={leaders} />
+          <BloodStats data={bloodStats} />
         </div>
       </section>
 
-      {/* ── كيف تعمل ──────────────────────────────── */}
-      <section className="container-qh mt-16" aria-labelledby="how">
-        <h2 id="how" className="text-center text-[26px] font-bold">كيف تعمل قطرة حياة</h2>
-        <ol className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-3">
-          <Step n="1" icon={<UserPlus size={22} aria-hidden />} title="المتبرعون يسجّلون" body="بالاسم والفصيلة والولاية ورقم الهاتف، بموافقتهم الصريحة." />
-          <Step n="2" icon={<Search size={22} aria-hidden />} title="أنت تبحث" body="في ولايتك أولاً، ثم تختار بنفسك توسيع البحث للولايات المجاورة." />
-          <Step n="3" icon={<PhoneCall size={22} aria-hidden />} title="تتواصلان مباشرة" body="اتصال أو واتساب، ثم يتم التبرع داخل المستشفى أو بنك الدم." />
-        </ol>
-      </section>
-
-      {/* ── الثقة ─────────────────────────────────── */}
-      <section className="container-qh mt-16">
-        <div className="card mx-auto grid max-w-4xl gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
-          <DropMark size={64} sunClassName="qh-sun-loop" className="mx-auto sm:mx-0" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Trust icon={<Lock size={18} aria-hidden />} title="بياناتك تحت سيطرتك">
-              لا يظهر رقم المتبرع إلا بموافقته، ويمكنه إخفاء نفسه أو حذف حسابه في أي وقت.
-            </Trust>
-            <Trust icon={<ShieldCheck size={18} aria-hidden />} title="سلامة المتبرع أولاً">
-              بعد كل تبرع يختفي المتبرع تلقائياً حتى تنتهي فترة الراحة الطبية.
-            </Trust>
-          </div>
-        </div>
+      <section className="container-qh mt-20" aria-labelledby="how">
+        <WorkflowMap />
       </section>
     </>
   );
@@ -114,28 +96,5 @@ function ChoiceCard(props: { href: string; tone: 'primary' | 'calm'; icon: React
         <ArrowLeft size={18} className="transition-transform duration-200 group-hover:-translate-x-1" aria-hidden />
       </span>
     </Link>
-  );
-}
-
-function Step({ n, icon, title, body }: { n: string; icon: React.ReactNode; title: string; body: string }) {
-  return (
-    <li className="card relative p-6">
-      <span className="absolute end-5 top-5 text-[40px] font-bold leading-none text-mist">{n}</span>
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-blush text-brand">{icon}</span>
-      <h3 className="mt-4 text-[18px] font-bold">{title}</h3>
-      <p className="mt-1.5 text-[15px] leading-7 text-ink-soft">{body}</p>
-    </li>
-  );
-}
-
-function Trust({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <p className="flex items-center gap-2 text-[16px] font-bold">
-        <span className="text-nile">{icon}</span>
-        {title}
-      </p>
-      <p className="mt-1.5 text-[15px] leading-7 text-ink-soft">{children}</p>
-    </div>
   );
 }

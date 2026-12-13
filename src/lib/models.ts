@@ -1,3 +1,23 @@
+// ── سجل التبرعات ─────────────────────────────────────────────
+/**
+ * كل تبرع يسجّله المتبرع يُحفظ هنا بحالة «بانتظار التأكيد»،
+ * ولا يُحتسب في الإحصائيات ولوحة الأكثر تبرعاً إلا بعد تأكيد الإدارة.
+ */
+const donationSchema = new Schema(
+  {
+    donorId: { type: Schema.Types.ObjectId, ref: 'Donor', required: true, index: true },
+    type: { type: String, enum: Object.keys(DONATION_TYPES), required: true },
+    donatedAt: { type: Date, required: true },
+    status: { type: String, enum: ['pending', 'confirmed', 'rejected'], default: 'pending', index: true },
+    reviewedAt: { type: Date, default: null },
+    reviewedBy: { type: String, default: '' },
+  },
+  { timestamps: true },
+);
+donationSchema.index({ status: 1, donorId: 1 });
+export type DonationDoc = InferSchemaType<typeof donationSchema> & { _id: mongoose.Types.ObjectId; createdAt: Date };
+export const Donation: Model<InferSchemaType<typeof donationSchema>> = models.Donation || model('Donation', donationSchema);
+
 import mongoose, { Schema, model, models, type InferSchemaType, type Model } from 'mongoose';
 import { BLOOD_TYPES, DONATION_TYPES, QUOTE_KINDS, QUOTE_PLACEMENTS, REPORT_REASONS } from './constants';
 
@@ -28,6 +48,8 @@ const donorSchema = new Schema(
     city: { type: String, required: true, trim: true, maxlength: 60 },
     sex: { type: String, enum: ['male', 'female'], required: true },
     showPhone: { type: Boolean, default: true },
+    /** موافقة صريحة على ظهور الاسم (الأول + الحرف الأول من العائلة) في لوحة الأكثر تبرعاً — مغلقة افتراضياً */
+    showOnLeaderboard: { type: Boolean, default: false },
     phoneConsentAt: { type: Date, required: true },
     visible: { type: Boolean, default: true },
     suspended: { type: Boolean, default: false },

@@ -10,6 +10,7 @@ const NAV = [
   { href: '/admin', label: 'نظرة عامة' },
   { href: '/admin/donors', label: 'المتبرعون' },
   { href: '/admin/users', label: 'الحسابات' },
+  { href: '/admin/donations', label: 'التبرعات' },
   { href: '/admin/reports', label: 'البلاغات' },
   { href: '/admin/states', label: 'الولايات' },
   { href: '/admin/blood-types', label: 'فصائل الدم' },

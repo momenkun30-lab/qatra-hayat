@@ -39,6 +39,7 @@ export default async function EditProfilePage() {
               city: donor.city,
               sex: donor.sex as 'male' | 'female',
               showPhone: true,
+              showOnLeaderboard: Boolean(donor.showOnLeaderboard),
             }}
           />
         </div>

@@ -13,6 +13,7 @@ export type DonorFormValues = {
   city: string;
   sex: '' | 'male' | 'female';
   showPhone: boolean;
+  showOnLeaderboard?: boolean;
 };
 
 type Props = {
@@ -189,6 +190,19 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
             </span>
           </label>
           {errors.showPhone && <p className="error-text -mt-4">{errors.showPhone}</p>}
+
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-white p-4 has-[:checked]:border-nile/40 has-[:checked]:bg-nile-soft/60">
+            <input
+              type="checkbox"
+              checked={Boolean(v.showOnLeaderboard)}
+              onChange={(e) => set('showOnLeaderboard', e.target.checked)}
+              className="mt-1 h-5 w-5 shrink-0 accent-nile"
+            />
+            <span className="text-[15px] leading-7">
+              أوافق على ظهور اسمي الأول والحرف الأول من اسم العائلة في لوحة «الأكثر تبرعاً» عند تأكيد تبرعاتي.
+              <span className="block text-[14px] text-ink-soft">اختياري. بدون موافقتك يظهر ترتيبك باسم «متبرع فضّل إخفاء اسمه».</span>
+            </span>
+          </label>
         </div>
       )}
 

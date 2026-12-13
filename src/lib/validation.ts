@@ -27,6 +27,7 @@ export const donorSchema = z.object({
   city: text(2, 60, 'المدينة أو المنطقة'),
   sex: z.enum(['male', 'female'], { errorMap: () => ({ message: 'اختر الجنس' }) }),
   showPhone: z.literal(true, { errorMap: () => ({ message: 'الموافقة مطلوبة ليظهر رقمك للباحثين' }) }),
+  showOnLeaderboard: z.boolean().optional().default(false),
 });
 export type DonorInput = z.infer<typeof donorSchema>;
 
@@ -70,3 +71,7 @@ export const quoteSchema = z
   });
 
 export const objectId = z.string().regex(/^[a-f0-9]{24}$/);
+
+export const donationReviewSchema = z.object({
+  status: z.enum(['confirmed', 'rejected']),
+});

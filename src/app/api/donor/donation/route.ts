@@ -1,5 +1,5 @@
 import { fail, guardUser, json, readJson } from '@/lib/api';
-import { Donor } from '@/lib/models';
+import { Donation, Donor } from '@/lib/models';
 import { donationSchema } from '@/lib/validation';
 import { computeUnavailableUntil, type Sex } from '@/lib/deferral';
 
@@ -29,5 +29,14 @@ export async function POST(req: Request) {
     availableNotifiedAt: null,
   });
   await donor.save();
+
+  // سجل التبرع للإحصائيات: بانتظار تأكيد الإدارة، ولا نكرر تبرعاً بنفس اليوم
+  const day = new Date(parsed.data.donatedAt);
+  day.setUTCHours(0, 0, 0, 0);
+  const next = new Date(day.getTime() + 24 * 60 * 60 * 1000);
+  const exists = await Donation.exists({ donorId: donor._id, donatedAt: { $gte: day, $lt: next }, status: { $ne: 'rejected' } });
+  if (!exists) {
+    await Donation.create({ donorId: donor._id, type: parsed.data.type, donatedAt: parsed.data.donatedAt });
+  }
   return json({ ok: true, until: result.until.toISOString() });
 }

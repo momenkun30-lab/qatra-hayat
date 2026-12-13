@@ -10,8 +10,11 @@ export const metadata: Metadata = {
   description: 'ابحث عن متبرع بالدم حسب الولاية وفصيلة الدم في كل ولايات السودان، بدون تسجيل.',
 };
 
-export default async function SearchPage() {
+export default async function SearchPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  const sp = await searchParams;
   const [states, bloodTypes, quote] = await Promise.all([getStates(), getActiveBloodTypes(), pickQuote('search')]);
+  // تعبئة مسبقة للفصيلة عند القدوم من بطاقات إحصائيات الفصائل في الصفحة الرئيسية
+  const defaultType = sp.type && bloodTypes.includes(sp.type) ? sp.type : undefined;
 
   return (
     <div className="container-qh py-10 sm:py-14">
@@ -20,7 +23,7 @@ export default async function SearchPage() {
         <p className="mt-2 text-[17px] text-ink-soft">خطوتان فقط، ولا تحتاج إلى أي حساب.</p>
 
         <div className="card mt-8 p-5 sm:p-7">
-          <SearchForm states={states} bloodTypes={bloodTypes} />
+          <SearchForm states={states} bloodTypes={bloodTypes} defaultType={defaultType} />
         </div>
 
         <p className="mt-5 flex items-start gap-2 text-[14px] leading-6 text-ink-soft">

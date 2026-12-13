@@ -1,6 +1,6 @@
 import type { NextResponse } from 'next/server';
 import { fail, guardUser, json, readJson, zodFields } from '@/lib/api';
-import { Donor, Report, RevealLog, State, User } from '@/lib/models';
+import { Donation, Donor, Report, RevealLog, State, User } from '@/lib/models';
 import { donorSchema, type DonorInput } from '@/lib/validation';
 
 type Validated = { ok: false; res: NextResponse } | { ok: true; data: DonorInput };
@@ -74,6 +74,7 @@ export async function DELETE(req: Request) {
     await Promise.all([
       Report.deleteMany({ donorId: donor._id }),
       RevealLog.deleteMany({ donorId: donor._id }),
+      Donation.deleteMany({ donorId: donor._id }),
       Donor.deleteOne({ _id: donor._id }),
     ]);
   }
