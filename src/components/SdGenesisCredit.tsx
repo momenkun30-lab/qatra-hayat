@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import SdGenesisWave from './SdGenesisWave';
 
 /**
@@ -27,6 +27,13 @@ export default function SdGenesisCredit({
   className?: string;
 }) {
   const [logo, setLogo] = useState<'loading' | 'ok' | 'missing'>('loading');
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // إذا اكتمل تحميل الصورة قبل تفعيل React فلن يصل onLoad؛ نتحقق من حالتها مباشرة
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete) setLogo(img.naturalWidth > 0 ? 'ok' : 'missing');
+  }, []);
   const s = SIZES[variant];
   const plate = variant === 'intro' ? 'rounded-full bg-white/90 px-5 py-2.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md' : '';
 
@@ -36,6 +43,7 @@ export default function SdGenesisCredit({
         // الشعار الأصلي بنسبه الأصلية: نحدد الارتفاع فقط
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={imgRef}
           src="/brand/sd-genesis-logo.png"
           alt="SD GENESIS"
           height={s.logo}

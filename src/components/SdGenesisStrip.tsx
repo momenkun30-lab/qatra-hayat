@@ -11,6 +11,8 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 const WORDS = ['FROM', 'SD', 'GENESIS'] as const;
 /** ترتيب كل حرف داخل العبارة كاملة (مع المسافات) لتوقيت الموجة */
 const OFFSETS = [0, 5, 8] as const;
+/** ترتيب معكوس: الموجة في الشريط السفلي تسير من اليمين إلى اليسار */
+const LAST = 14;
 
 export default function SdGenesisStrip() {
   const barRef = useRef<HTMLDivElement>(null);
@@ -60,7 +62,7 @@ export default function SdGenesisStrip() {
         {WORDS.flatMap((word, w) => [
           ...(w > 0 ? [<span key={`g${w}`} className="sdg-strip__gap" />] : []),
           ...Array.from(word).map((ch, i) => (
-            <span key={`${w}-${i}`} className="sdg-wave__ch" style={{ '--i': OFFSETS[w] + i } as CSSProperties}>
+            <span key={`${w}-${i}`} className="sdg-wave__ch" style={{ '--i': LAST - (OFFSETS[w] + i) } as CSSProperties}>
               {ch}
             </span>
           )),

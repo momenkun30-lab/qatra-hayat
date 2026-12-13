@@ -1,11 +1,10 @@
 import Link from 'next/link';
 import { ArrowLeft, HandHeart, Lock, PhoneCall, Search, ShieldCheck, UserPlus } from 'lucide-react';
 import IntroGate from '@/components/IntroGate';
-import SdGenesisCredit from '@/components/SdGenesisCredit';
 import DropMark from '@/components/DropMark';
 import QuoteCard from '@/components/QuoteCard';
 import ArteryTitle from '@/components/ArteryTitle';
-import ExpandableAbout from '@/components/ExpandableAbout';
+import SdGenesisShowcase from '@/components/SdGenesisShowcase';
 import { pickQuote } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
@@ -50,17 +49,12 @@ export default async function HomePage() {
               cta="سجّل كمتبرع"
             />
           </div>
-          <div className="mt-9 flex justify-center">
-            <SdGenesisCredit variant="inline" tone="light" />
-          </div>
         </div>
       </section>
 
-      {/* ── النص التعريفي (مختصر + إظهار المزيد) ──────────────────── */}
-      <section className="container-qh -mt-6 sm:-mt-8">
-        <div className="relative mx-auto max-w-2xl">
-          <ExpandableAbout lead={ABOUT_LEAD} rest={ABOUT_REST} />
-        </div>
+      {/* ── لوحة SD GENESIS التعريفية: تاج + إطار معدني + خلفية فضائية + شعار دائري ── */}
+      <section className="container-qh sdg-showcase-section" aria-label="FROM SD GENESIS">
+        <SdGenesisShowcase lead={ABOUT_LEAD} rest={ABOUT_REST} />
       </section>
 
       {/* ── نص ملهم ───────────────────────────────── */}

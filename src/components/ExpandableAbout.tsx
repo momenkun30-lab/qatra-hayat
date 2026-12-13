@@ -1,12 +1,34 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 
 /**
  * النص التعريفي: يظهر الجزء الأول فقط، ويبقى الباقي في الصفحة (لمحركات البحث) مخفياً حتى «إظهار المزيد».
  * فتح/إغلاق بانسيابية عبر grid-template-rows، ومحتوى مغلق غير قابل للتركيز (inert).
+ * variant="space": داخل لوحة SD GENESIS الفضائية (نص أكبر وألوان الهوية).
  */
-export default function ExpandableAbout({ lead, rest }: { lead: string; rest: string[] }) {
+const KEY_LINE = 'بنينا نظاماً يجعل المريض يجدك قبل أن يفوت الأوان.';
+const SPLIT = /(قطرة حياة|SD GENESIS|بنينا نظاماً يجعل المريض يجدك قبل أن يفوت الأوان\.)/g;
+
+/** يلوّن أسماء الهوية والجملة المحورية فقط؛ النص نفسه لا يتغير حرفاً واحداً */
+function rich(text: string): ReactNode[] {
+  return text.split(SPLIT).map((part, i) => {
+    if (part === 'قطرة حياة') return <span key={i} className="sdg-hl sdg-hl--brand">{part}</span>;
+    if (part === 'SD GENESIS') return <span key={i} className="sdg-hl sdg-hl--sdg">{part}</span>;
+    if (part === KEY_LINE) return <span key={i} className="sdg-hl sdg-hl--key">{part}</span>;
+    return part;
+  });
+}
+
+export default function ExpandableAbout({
+  lead,
+  rest,
+  variant = 'card',
+}: {
+  lead: string;
+  rest: string[];
+  variant?: 'card' | 'space';
+}) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const cardRef = useRef<HTMLElement>(null);
@@ -22,13 +44,13 @@ export default function ExpandableAbout({ lead, rest }: { lead: string; rest: st
   };
 
   return (
-    <article ref={cardRef} className="qh-about" aria-label="عن قطرة حياة">
-      <p className="qh-about__p">{lead}</p>
+    <article ref={cardRef} className={`qh-about ${variant === 'space' ? 'qh-about--space' : ''}`} aria-label="عن قطرة حياة">
+      <p className="qh-about__p">{rich(lead)}</p>
       <div id={id} className="qh-about__more" data-open={open} inert={!open}>
         <div className="qh-about__inner">
           {rest.map((p, i) => (
             <p key={i} className="qh-about__p">
-              {p}
+              {rich(p)}
             </p>
           ))}
         </div>

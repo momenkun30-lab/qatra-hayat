@@ -571,3 +571,220 @@
   /* بدون حركة: تبقى الألوان موزعة بين الحروف بشكل ثابت */
   .sdg-wave__ch { animation: none; }
 }
+
+/* ══ لوحة SD GENESIS التعريفية: تاج · إطار معدني متدفق · خلفية فضائية رقمية · شعار دائري ══
+   الإطار والتاج يشتركان في نفس صورة التدرج (بنفس الحجم والإزاحة المحسوبة)،
+   فتبدو الألوان متصلة بينهما وكأنهما قطعة واحدة. */
+.sdg-showcase {
+  container-type: inline-size;
+  position: relative;
+  max-width: 52rem;
+  margin-inline: auto;
+  --t: 5px;                                   /* سماكة الإطار */
+  --r: 26px;                                  /* انحناء الزوايا */
+  --cw: 90cqw;                                /* عرض التاج */
+  --cf: min(5.8cqw, 56px);                    /* حجم عبارة التاج: بمستوى عبارة الشريط السفلي */
+  --ch: calc(var(--cf) * 2.4 + 12px);         /* ارتفاع التاج */
+  --seal: 76px;                               /* قطر الشعار الدائري */
+  --frame: repeating-linear-gradient(135deg,
+    #fcd350 0px, #e2a31f 40px, #bc7e04 62px, #f9f5eb 98px, #ffffff 108px, #b6b1b5 126px,
+    #42c254 168px, #189231 204px, #fcd350 240px);
+}
+@media (min-width: 640px) {
+  .sdg-showcase { --t: 7px; --r: 30px; --cw: 86cqw; --cf: min(5.6cqw, 56px); --seal: 92px; }
+}
+.sdg-showcase-section { margin-top: 40px; }
+
+/* الإطار: طبقة تدرج متحركة خلف اللوحة، والمساحة الفضائية فوقها بإزاحة = سماكة الإطار */
+.sdg-panel {
+  position: relative;
+  margin-top: calc(var(--ch) - var(--t));
+  margin-bottom: calc(var(--seal) / 2 + 8px);
+  padding: var(--t);
+  border-radius: var(--r);
+  background: var(--frame);
+  background-size: 3000px 3000px;
+  background-repeat: no-repeat;
+  background-position: -1000px -1000px;
+  animation: sdg-frame 9s linear infinite;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 0 34px -8px rgba(226, 163, 31, 0.38),
+    0 0 60px -22px rgba(66, 194, 84, 0.32),
+    0 40px 70px -40px rgba(0, 0, 0, 0.8);
+}
+/* إزاحة أفقية = دورة التدرج × √2 (240 × 1.41421) فتكون الحلقة بلا قفزة */
+@keyframes sdg-frame {
+  from { background-position: -1000px -1000px; }
+  to { background-position: -660.59px -1000px; }
+}
+
+/* التاج: شكل هندسي متصل بالحافة العلوية للإطار */
+.sdg-crown {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(var(--t) - var(--ch));
+  width: var(--cw);
+  height: var(--ch);
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+}
+.sdg-crown__edge {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 100%, 5% 36%, 11% 0, 89% 0, 95% 36%, 100% 100%);
+  background: var(--frame);
+  background-size: 3000px 3000px;
+  background-repeat: no-repeat;
+  background-position: calc(-1000px - (100cqw - var(--cw)) / 2) calc(-1000px + var(--ch) - var(--t));
+  animation: sdg-frame-crown 9s linear infinite;
+  filter: drop-shadow(0 -6px 16px rgba(226, 163, 31, 0.22));
+}
+@keyframes sdg-frame-crown {
+  from { background-position: calc(-1000px - (100cqw - var(--cw)) / 2) calc(-1000px + var(--ch) - var(--t)); }
+  to { background-position: calc(-660.59px - (100cqw - var(--cw)) / 2) calc(-1000px + var(--ch) - var(--t)); }
+}
+/* داخل التاج: يمتد للأسفل بقدر سماكة الإطار فيفتح الحافة العلوية على التاج */
+.sdg-crown__fill {
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--t) - 1px) 0;
+  clip-path: polygon(
+    calc(var(--t) * 1.2) 100%,
+    calc(var(--t) * 1.2) var(--ch),
+    calc(5% + var(--t) * 1.05) calc(var(--ch) * 0.36 + var(--t) * 0.35),
+    calc(11% + var(--t) * 0.45) var(--t),
+    calc(89% - var(--t) * 0.45) var(--t),
+    calc(95% - var(--t) * 1.05) calc(var(--ch) * 0.36 + var(--t) * 0.35),
+    calc(100% - var(--t) * 1.2) var(--ch),
+    calc(100% - var(--t) * 1.2) 100%
+  );
+  background:
+    radial-gradient(70% 90% at 50% 0%, rgba(252, 211, 80, 0.1), transparent 70%),
+    linear-gradient(180deg, #0d0d10 0%, #050507 100%);
+}
+.sdg-crown__text {
+  position: relative;
+  margin: 0;
+  padding-top: calc(var(--ch) * 0.1);
+  padding-left: 0.26em;                         /* يعادل التباعد بعد آخر حرف فتبقى العبارة في المنتصف تماماً */
+  direction: ltr;
+  font-family: var(--font-brand), 'Arial Black', 'Helvetica Neue', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: var(--cf);
+  letter-spacing: 0.26em;
+  line-height: 1;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 0 14px rgba(252, 211, 80, 0.16));
+}
+
+/* الخلفية الفضائية الرقمية: طبقات ثابتة لا تتحرك مع النص أو الإطار */
+.sdg-panel__space {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: calc(var(--r) - var(--t));
+  background: #050507;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 0 70px rgba(0, 0, 0, 0.85);
+}
+.sdg-space__layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.sdg-space__nebula {
+  background:
+    radial-gradient(60% 38% at 10% 6%, rgba(66, 194, 84, 0.17), transparent 70%),
+    radial-gradient(52% 34% at 92% 20%, rgba(252, 211, 80, 0.15), transparent 70%),
+    radial-gradient(45% 30% at 72% 62%, rgba(226, 163, 31, 0.07), transparent 70%),
+    radial-gradient(70% 42% at 50% 104%, rgba(182, 177, 181, 0.13), transparent 70%);
+}
+.sdg-space__stars {
+  background-image: url('/brand/space-stars.svg'), url('/brand/space-stars.svg');
+  background-size: 360px 360px, 210px 210px;
+  background-position: 0 0, 97px 143px;
+  opacity: 0.85;
+}
+.sdg-space__digits {
+  background: url('/brand/space-digits.svg') 0 0 / 320px 350px;
+  opacity: 0.09;
+  /* الأرقام تظهر قرب الحواف فقط ولا تزاحم النص في الوسط */
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 35%, #000 85%);
+  mask-image: radial-gradient(ellipse at center, transparent 35%, #000 85%);
+}
+.sdg-space__grid {
+  inset: auto -25% 0 -25%;
+  height: 42%;
+  background:
+    linear-gradient(rgba(66, 194, 84, 0.2) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, rgba(66, 194, 84, 0.2) 1px, transparent 1px) 0 0 / 28px 100%;
+  transform: perspective(320px) rotateX(58deg);
+  transform-origin: bottom center;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 75%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 75%);
+  opacity: 0.55;
+}
+.sdg-panel__body {
+  position: relative;
+  z-index: 1;
+  padding: calc(var(--t) + 26px) 22px calc(var(--seal) / 2 + 24px);
+}
+@media (min-width: 640px) {
+  .sdg-panel__body { padding: calc(var(--t) + 34px) 44px calc(var(--seal) / 2 + 30px); }
+}
+
+/* النص داخل اللوحة: أكبر، فضي فاتح للقراءة، وأسماء الهوية والجملة المحورية بألوانها */
+.qh-about--space {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  scroll-margin-top: 170px;
+}
+.qh-about--space::before { display: none; }
+.qh-about--space .qh-about__p {
+  color: #ebe7e0;
+  font-size: clamp(18px, 4.7vw, 20px);
+  line-height: 2.05;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.qh-about--space .qh-about__p + .qh-about__p,
+.qh-about--space .qh-about__inner > .qh-about__p:first-child { margin-top: 18px; }
+.sdg-hl {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-weight: 700;
+  text-shadow: none;
+}
+.sdg-hl--brand { background-image: linear-gradient(180deg, #fff3c4 0%, #fcd350 42%, #e2a31f 72%, #c98a0c 100%); }
+.sdg-hl--sdg { white-space: nowrap; background-image: linear-gradient(90deg, #42c254, #cfeed5 50%, #fcd350); }
+.sdg-hl--key { background-image: linear-gradient(90deg, #fcd350, #f9f5eb 50%, #6fd57f); }
+.qh-about--space .qh-about__toggle {
+  margin-top: 22px;
+  color: #fcd350;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#0c0c0f, #0c0c0f) padding-box,
+    linear-gradient(90deg, #b6b1b5, #fcd350 35%, #e2a31f 55%, #42c254) border-box;
+}
+.qh-about--space .qh-about__toggle:hover { box-shadow: 0 8px 22px -10px rgba(252, 211, 80, 0.55); }
+.qh-about--space .qh-about__arrow { color: #42c254; }
+
+/* الشعار الدائري: في منتصف الحافة السفلية تماماً، نصفه داخل الإطار ونصفه خارجه */
+.sdg-seal {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 0;
+  width: var(--seal);
+  height: var(--seal);
+  transform: translate(-50%, 50%);
+}
+.sdg-seal::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0b0b0d 62%, #050507);
+  box-shadow: 0 0 0 1px rgba(252, 211, 80, 0.4), 0 12px 28px -8px rgba(0, 0, 0, 0.9);
+}
+.sdg-seal .qh-orb { --orb: var(--seal); }
