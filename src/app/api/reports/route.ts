@@ -1,6 +1,6 @@
 import { clientIp, fail, hashIp, isSameOrigin, json, readJson } from '@/lib/api';
 import { db } from '@/lib/db';
-import { Donor, Report } from '@/lib/models';
+import { C } from '@/lib/models';
 import { reportSchema } from '@/lib/validation';
 import { REPORTS_TO_SUSPEND } from '@/lib/constants';
 
@@ -9,21 +9,24 @@ export async function POST(req: Request) {
   const parsed = reportSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail('اختر سبب البلاغ');
 
-  await db();
-  const donor = await Donor.findById(parsed.data.donorId).select('_id').lean();
-  if (!donor) return fail('المتبرع غير موجود', 404);
+  const fs = await db();
+  const donorRef = fs.collection(C.donors).doc(parsed.data.donorId);
+  if (!(await donorRef.get()).exists) return fail('المتبرع غير موجود', 404);
 
   const reporterHash = hashIp(clientIp(req));
+  // بلاغ واحد لكل جهاز على نفس المتبرع: المعرّف ثابت، و create يرفض التكرار
   try {
-    await Report.create({ ...parsed.data, reporterHash });
+    await fs
+      .collection(C.reports)
+      .doc(`${parsed.data.donorId}_${reporterHash}`)
+      .create({ ...parsed.data, reporterHash, status: 'open', createdAt: new Date() });
   } catch {
-    // بلاغ واحد لكل جهاز على نفس المتبرع
     return json({ ok: true, duplicate: true });
   }
 
-  const open = await Report.countDocuments({ donorId: donor._id, status: 'open' });
-  if (open >= REPORTS_TO_SUSPEND) {
-    await Donor.updateOne({ _id: donor._id }, { suspended: true, suspendedReason: 'reports' });
+  const open = await fs.collection(C.reports).where('donorId', '==', parsed.data.donorId).where('status', '==', 'open').count().get();
+  if (open.data().count >= REPORTS_TO_SUSPEND) {
+    await donorRef.update({ suspended: true, suspendedReason: 'reports', updatedAt: new Date() });
   }
   return json({ ok: true });
 }

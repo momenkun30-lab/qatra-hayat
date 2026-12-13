@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { audit, fail, guardAdmin, json, readJson } from '@/lib/api';
-import { BloodTypeModel } from '@/lib/models';
+import { db } from '@/lib/db';
+import { C } from '@/lib/models';
 import { BLOOD_TYPES } from '@/lib/constants';
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -14,11 +15,14 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const parsed = body.safeParse(await readJson(req));
   if (!parsed.success) return fail('طلب غير صالح');
 
-  if (parsed.data.active === false && (await BloodTypeModel.countDocuments({ active: true })) <= 1) {
-    return fail('يجب أن تبقى فصيلة واحدة مفعّلة على الأقل');
+  const fs = await db();
+  if (parsed.data.active === false) {
+    const active = await fs.collection(C.bloodTypes).where('active', '==', true).count().get();
+    if (active.data().count <= 1) return fail('يجب أن تبقى فصيلة واحدة مفعّلة على الأقل');
   }
-  const r = await BloodTypeModel.updateOne({ code }, parsed.data);
-  if (r.matchedCount === 0) return fail('غير موجود', 404);
+  const ref = fs.collection(C.bloodTypes).doc(code);
+  if (!(await ref.get()).exists) return fail('غير موجود', 404);
+  await ref.update(parsed.data);
   await audit(g.user, parsed.data.active === false ? 'إخفاء فصيلة' : 'تعديل فصيلة', code);
   return json({ ok: true });
 }

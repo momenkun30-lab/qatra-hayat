@@ -5,7 +5,8 @@ import DonorForm from '@/components/DonorForm';
 import QuoteCard from '@/components/QuoteCard';
 import { currentUser } from '@/lib/auth';
 import { getActiveBloodTypes, getStates, pickQuote } from '@/lib/data';
-import { Donor } from '@/lib/models';
+import { db } from '@/lib/db';
+import { C } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'استمارة المتبرع', robots: { index: false } };
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: 'استمارة المتبرع', robo
 export default async function RegisterPage() {
   const user = await currentUser();
   if (!user) redirect('/login?next=/register');
-  if (await Donor.exists({ userId: user._id })) redirect('/profile');
+  if ((await (await db()).collection(C.donors).doc(user._id).get()).exists) redirect('/profile');
 
   const [states, bloodTypes, quote] = await Promise.all([getStates(), getActiveBloodTypes(), pickQuote('register')]);
 

@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { Ban, RotateCcw, Trash2 } from 'lucide-react';
 import AdminButton from '@/components/admin/AdminButton';
-import { db } from '@/lib/db';
-import { Donor, type DonorDoc } from '@/lib/models';
+import { allDonors, time } from '@/lib/admin-data';
 import { getStates } from '@/lib/data';
 import { BLOOD_TYPES } from '@/lib/constants';
 import { availabilityOf } from '@/lib/deferral';
@@ -12,33 +11,29 @@ import { formatPhone, normalizeSudanPhone } from '@/lib/phone';
 const PAGE = 30;
 type SP = Promise<{ q?: string; state?: string; type?: string; status?: string; page?: string }>;
 
-function escapeRegex(s: string) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 export default async function AdminDonors({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  await db();
   const states = await getStates(true);
   const page = Math.max(1, Number(sp.page) || 1);
   const now = new Date();
 
-  const filter: Record<string, unknown> = {};
-  const q = (sp.q ?? '').trim().slice(0, 60);
-  if (q) {
-    const phone = normalizeSudanPhone(q);
-    filter.$or = phone ? [{ phone }] : [{ fullName: { $regex: escapeRegex(q), $options: 'i' } }, { city: { $regex: escapeRegex(q), $options: 'i' } }];
-  }
-  if (sp.state && states.some((s) => s.code === sp.state)) filter.stateCode = sp.state;
-  if (sp.type && (BLOOD_TYPES as readonly string[]).includes(sp.type)) filter.bloodType = sp.type;
-  if (sp.status === 'suspended') filter.suspended = true;
-  if (sp.status === 'hidden') filter.visible = false;
-  if (sp.status === 'resting') filter.unavailableUntil = { $gt: now };
+  const q = (sp.q ?? '').trim().slice(0, 60).toLowerCase();
+  const phone = q ? normalizeSudanPhone(q) : null;
+  const filtered = (await allDonors())
+    .filter((d) => {
+      if (q && !(phone ? d.phone === phone : d.fullName.toLowerCase().includes(q) || d.city.toLowerCase().includes(q))) return false;
+      if (sp.state && d.stateCode !== sp.state) return false;
+      if (sp.type && d.bloodType !== sp.type) return false;
+      if (sp.status === 'suspended' && !d.suspended) return false;
+      if (sp.status === 'hidden' && d.visible) return false;
+      if (sp.status === 'resting' && !(time(d.unavailableUntil) > now.getTime())) return false;
+      return true;
+    })
+    .sort((a, b) => time(b.createdAt) - time(a.createdAt));
+  const count = filtered.length;
+  const rows = filtered.slice((page - 1) * PAGE, page * PAGE);
 
-  const [rows, count] = await Promise.all([
-    Donor.find(filter).sort({ createdAt: -1 }).skip((page - 1) * PAGE).limit(PAGE).lean<DonorDoc[]>(),
-    Donor.countDocuments(filter),
-  ]);
   const names = new Map(states.map((s) => [s.code, s.nameAr]));
   const pages = Math.max(1, Math.ceil(count / PAGE));
   const qs = (p: number) => {
@@ -85,7 +80,7 @@ export default async function AdminDonors({ searchParams }: { searchParams: SP }
                   {st === 'awaiting' && <span className="badge bg-wait-soft text-wait">بانتظار التأكيد</span>}
                 </p>
                 <p className="mt-1 text-[14px] text-ink-soft">
-                  <span className="ltr">{formatPhone(d.phone)}</span> · {names.get(d.stateCode) ?? d.stateCode} · {d.city} · سُجّل {formatDate((d as unknown as { createdAt: Date }).createdAt)}
+                  <span className="ltr">{formatPhone(d.phone)}</span> · {names.get(d.stateCode) ?? d.stateCode} · {d.city} · سُجّل {formatDate(d.createdAt)}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

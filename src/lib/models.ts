@@ -1,137 +1,125 @@
-// ── سجل التبرعات ─────────────────────────────────────────────
+import type { DocumentSnapshot, Query, QuerySnapshot } from 'firebase-admin/firestore';
+import type { DonationType } from './constants';
+
 /**
- * كل تبرع يسجّله المتبرع يُحفظ هنا بحالة «بانتظار التأكيد»،
- * ولا يُحتسب في الإحصائيات ولوحة الأكثر تبرعاً إلا بعد تأكيد الإدارة.
+ * بنية قاعدة البيانات في Firestore (كل الوصول من الخادم فقط).
+ *
+ * users/{uid}            حساب Google (المعرّف = معرّف Firebase Auth)
+ * donors/{uid}           ملف المتبرع — متبرع واحد لكل حساب (نفس المعرّف)
+ * phones/{+249...}       يضمن ألا يُسجَّل الرقم لأكثر من متبرع
+ * states/{code}          الولايات وخريطة التجاور
+ * bloodTypes/{code}      فصائل الدم
+ * reports/{donor_hash}   البلاغات — بلاغ واحد لكل جهاز على نفس المتبرع
+ * donations/{auto}       سجل التبرعات (بانتظار التأكيد / مؤكد / مرفوض)
+ * quotes/{id}            النصوص الملهمة الموثقة
+ * auditLogs/{auto}       سجل عمليات الإدارة
+ * rateLimits/{ipHash}    حد كشف الأرقام لكل جهاز في الساعة
+ * meta/seed              علامة اكتمال البيانات المرجعية
  */
-const donationSchema = new Schema(
-  {
-    donorId: { type: Schema.Types.ObjectId, ref: 'Donor', required: true, index: true },
-    type: { type: String, enum: Object.keys(DONATION_TYPES), required: true },
-    donatedAt: { type: Date, required: true },
-    status: { type: String, enum: ['pending', 'confirmed', 'rejected'], default: 'pending', index: true },
-    reviewedAt: { type: Date, default: null },
-    reviewedBy: { type: String, default: '' },
-  },
-  { timestamps: true },
-);
-donationSchema.index({ status: 1, donorId: 1 });
-export type DonationDoc = InferSchemaType<typeof donationSchema> & { _id: mongoose.Types.ObjectId; createdAt: Date };
-export const Donation: Model<InferSchemaType<typeof donationSchema>> = models.Donation || model('Donation', donationSchema);
+export const C = {
+  users: 'users',
+  donors: 'donors',
+  phones: 'phones',
+  states: 'states',
+  bloodTypes: 'bloodTypes',
+  reports: 'reports',
+  donations: 'donations',
+  quotes: 'quotes',
+  audit: 'auditLogs',
+  rate: 'rateLimits',
+  meta: 'meta',
+} as const;
 
-import mongoose, { Schema, model, models, type InferSchemaType, type Model } from 'mongoose';
-import { BLOOD_TYPES, DONATION_TYPES, QUOTE_KINDS, QUOTE_PLACEMENTS, REPORT_REASONS } from './constants';
+export type Role = 'user' | 'admin';
 
-/* ── الحسابات ───────────────────────────────────────────── */
-const userSchema = new Schema(
-  {
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    name: { type: String, default: '' },
-    image: { type: String, default: '' },
-    googleId: { type: String, index: true },
-    role: { type: String, enum: ['user', 'admin'], default: 'user', index: true },
-    banned: { type: Boolean, default: false },
-    lastLoginAt: { type: Date, default: Date.now },
-  },
-  { timestamps: true },
-);
-export type UserDoc = InferSchemaType<typeof userSchema> & { _id: mongoose.Types.ObjectId };
-export const User: Model<InferSchemaType<typeof userSchema>> = models.User || model('User', userSchema);
+export type UserDoc = {
+  _id: string;
+  email: string;
+  name: string;
+  image: string;
+  role: Role;
+  banned: boolean;
+  createdAt: Date;
+  lastLoginAt: Date;
+};
 
-/* ── المتبرعون ─────────────────────────────────────────── */
-const donorSchema = new Schema(
-  {
-    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
-    fullName: { type: String, required: true, trim: true, maxlength: 80 },
-    bloodType: { type: String, enum: BLOOD_TYPES, required: true },
-    phone: { type: String, required: true, unique: true },
-    stateCode: { type: String, required: true },
-    city: { type: String, required: true, trim: true, maxlength: 60 },
-    sex: { type: String, enum: ['male', 'female'], required: true },
-    showPhone: { type: Boolean, default: true },
-    /** موافقة صريحة على ظهور الاسم (الأول + الحرف الأول من العائلة) في لوحة الأكثر تبرعاً — مغلقة افتراضياً */
-    showOnLeaderboard: { type: Boolean, default: false },
-    phoneConsentAt: { type: Date, required: true },
-    visible: { type: Boolean, default: true },
-    suspended: { type: Boolean, default: false },
-    suspendedReason: { type: String, default: '' },
-    lastDonationAt: { type: Date, default: null },
-    lastDonationType: { type: String, enum: Object.keys(DONATION_TYPES), default: undefined },
-    unavailableUntil: { type: Date, default: null },
-    awaitingConfirm: { type: Boolean, default: false },
-    availableNotifiedAt: { type: Date, default: null },
-    lastConfirmedAt: { type: Date, default: Date.now },
-  },
-  { timestamps: true },
-);
-donorSchema.index({ bloodType: 1, stateCode: 1, visible: 1, suspended: 1 });
-donorSchema.index({ unavailableUntil: 1, awaitingConfirm: 1 });
-export type DonorDoc = InferSchemaType<typeof donorSchema> & { _id: mongoose.Types.ObjectId };
-export const Donor: Model<InferSchemaType<typeof donorSchema>> = models.Donor || model('Donor', donorSchema);
+export type DonorDoc = {
+  _id: string;
+  userId: string;
+  fullName: string;
+  bloodType: string;
+  phone: string;
+  stateCode: string;
+  city: string;
+  sex: 'male' | 'female';
+  showPhone: boolean;
+  /** موافقة صريحة على الظهور في لوحة الأكثر تبرعاً (مغلقة افتراضياً) */
+  showOnLeaderboard: boolean;
+  phoneConsentAt: Date;
+  visible: boolean;
+  suspended: boolean;
+  suspendedReason: string;
+  lastDonationAt: Date | null;
+  lastDonationType: DonationType | null;
+  unavailableUntil: Date | null;
+  awaitingConfirm: boolean;
+  availableNotifiedAt: Date | null;
+  lastConfirmedAt: Date;
+  /** عدد التبرعات المؤكدة من الإدارة — يُحدَّث داخل معاملة عند التأكيد */
+  confirmedDonations: number;
+  lastConfirmedDonationAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
-/* ── الولايات ─────────────────────────────────────────── */
-const stateSchema = new Schema({
-  code: { type: String, required: true, unique: true },
-  nameAr: { type: String, required: true },
-  nameEn: { type: String, required: true },
-  neighbors: { type: [String], default: [] },
-  active: { type: Boolean, default: true },
-  order: { type: Number, default: 0 },
-});
-export type StateDoc = InferSchemaType<typeof stateSchema> & { _id: mongoose.Types.ObjectId };
-export const State: Model<InferSchemaType<typeof stateSchema>> = models.State || model('State', stateSchema);
+export type StateDoc = { _id: string; code: string; nameAr: string; nameEn: string; neighbors: string[]; active: boolean; order: number };
+export type BloodTypeDoc = { _id: string; code: string; note: string; active: boolean; order: number };
+export type ReportDoc = {
+  _id: string;
+  donorId: string;
+  reason: string;
+  note: string;
+  reporterHash: string;
+  status: 'open' | 'resolved' | 'dismissed';
+  createdAt: Date;
+};
+export type DonationDoc = {
+  _id: string;
+  donorId: string;
+  type: DonationType;
+  donatedAt: Date;
+  status: 'pending' | 'confirmed' | 'rejected';
+  reviewedAt: Date | null;
+  reviewedBy: string;
+  createdAt: Date;
+};
+export type QuoteDoc = { _id: string; text: string; kind: string; source: string; placements: string[]; active: boolean; createdAt: Date };
+export type AuditDoc = { _id: string; adminEmail: string; action: string; target: string; createdAt: Date };
 
-/* ── فصائل الدم ───────────────────────────────────────── */
-const bloodTypeSchema = new Schema({
-  code: { type: String, enum: BLOOD_TYPES, required: true, unique: true },
-  note: { type: String, default: '' },
-  active: { type: Boolean, default: true },
-  order: { type: Number, default: 0 },
-});
-export const BloodTypeModel: Model<InferSchemaType<typeof bloodTypeSchema>> =
-  models.BloodType || model('BloodType', bloodTypeSchema);
+/** يحوّل طوابع Firestore الزمنية إلى Date بشكل متداخل */
+function revive(v: unknown): unknown {
+  if (v && typeof v === 'object') {
+    if (typeof (v as { toDate?: unknown }).toDate === 'function') return (v as { toDate: () => Date }).toDate();
+    if (Array.isArray(v)) return v.map(revive);
+    if (Object.getPrototypeOf(v) === Object.prototype) {
+      return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, revive(x)]));
+    }
+  }
+  return v;
+}
 
-/* ── البلاغات ─────────────────────────────────────────── */
-const reportSchema = new Schema(
-  {
-    donorId: { type: Schema.Types.ObjectId, ref: 'Donor', required: true, index: true },
-    reason: { type: String, enum: Object.keys(REPORT_REASONS), required: true },
-    note: { type: String, default: '', maxlength: 500 },
-    reporterHash: { type: String, required: true },
-    status: { type: String, enum: ['open', 'resolved', 'dismissed'], default: 'open', index: true },
-  },
-  { timestamps: true },
-);
-reportSchema.index({ donorId: 1, reporterHash: 1 }, { unique: true });
-export type ReportDoc = InferSchemaType<typeof reportSchema> & { _id: mongoose.Types.ObjectId; createdAt: Date };
-export const Report: Model<InferSchemaType<typeof reportSchema>> = models.Report || model('Report', reportSchema);
+export function fromSnap<T extends { _id: string }>(snap: DocumentSnapshot): T | null {
+  if (!snap.exists) return null;
+  return { ...(revive(snap.data()) as Omit<T, '_id'>), _id: snap.id } as T;
+}
 
-/* ── سجل كشف الأرقام (يُحذف تلقائياً بعد 30 يوماً) ──────── */
-const revealSchema = new Schema({
-  donorId: { type: Schema.Types.ObjectId, ref: 'Donor', required: true },
-  ipHash: { type: String, required: true, index: true },
-  createdAt: { type: Date, default: Date.now, expires: 60 * 60 * 24 * 30 },
-});
-export const RevealLog: Model<InferSchemaType<typeof revealSchema>> = models.RevealLog || model('RevealLog', revealSchema);
+export function fromQuery<T extends { _id: string }>(snap: QuerySnapshot): T[] {
+  return snap.docs.map((d) => ({ ...(revive(d.data()) as Omit<T, '_id'>), _id: d.id }) as T);
+}
 
-/* ── العبارات والنصوص ─────────────────────────────────── */
-const quoteSchema = new Schema(
-  {
-    text: { type: String, required: true, maxlength: 400 },
-    kind: { type: String, enum: Object.keys(QUOTE_KINDS), default: 'human' },
-    source: { type: String, default: '', maxlength: 200 },
-    placements: { type: [String], enum: Object.keys(QUOTE_PLACEMENTS), default: [] },
-    active: { type: Boolean, default: true },
-  },
-  { timestamps: true },
-);
-export type QuoteDoc = InferSchemaType<typeof quoteSchema> & { _id: mongoose.Types.ObjectId };
-export const Quote: Model<InferSchemaType<typeof quoteSchema>> = models.Quote || model('Quote', quoteSchema);
+export async function list<T extends { _id: string }>(q: Query): Promise<T[]> {
+  return fromQuery<T>(await q.get());
+}
 
-/* ── سجل الإدارة ──────────────────────────────────────── */
-const auditSchema = new Schema({
-  adminEmail: { type: String, required: true },
-  action: { type: String, required: true },
-  target: { type: String, default: '' },
-  createdAt: { type: Date, default: Date.now, index: true },
-});
-export const AuditLog: Model<InferSchemaType<typeof auditSchema>> = models.AuditLog || model('AuditLog', auditSchema);
+/** معرّفات Firestore: معرّف المستخدم (Auth UID) أو المعرّف التلقائي */
+export const DOC_ID = /^[A-Za-z0-9_-]{1,128}$/;

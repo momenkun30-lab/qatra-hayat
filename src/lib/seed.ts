@@ -1,26 +1,27 @@
+import type { Firestore } from 'firebase-admin/firestore';
 import { BLOOD_TYPES, SUDAN_STATES } from './constants';
-import { BloodTypeModel, Quote, State } from './models';
+import { C } from './models';
+
+const SEED_VERSION = 1;
 
 /**
  * بيانات مرجعية فقط (الولايات، الفصائل، النصوص الموثقة). لا يوجد أي متبرع وهمي.
- * تُضاف مرة واحدة عند أول اتصال إذا كانت المجموعات فارغة.
+ * تُكتب مرة واحدة بمعرّفات ثابتة، فلو بدأت نسختان من الخادم معاً لا يتكرر شيء.
  */
-export async function ensureSeed() {
-  if ((await State.estimatedDocumentCount()) === 0) {
-    await State.insertMany(
-      SUDAN_STATES.map((s, i) => ({ ...s, order: i, active: true })),
-      { ordered: false },
-    ).catch(() => undefined);
-  }
-  if ((await BloodTypeModel.estimatedDocumentCount()) === 0) {
-    await BloodTypeModel.insertMany(
-      BLOOD_TYPES.map((code, i) => ({ code, order: i, active: true })),
-      { ordered: false },
-    ).catch(() => undefined);
-  }
-  if ((await Quote.estimatedDocumentCount()) === 0) {
-    await Quote.insertMany(SEED_QUOTES).catch(() => undefined);
-  }
+export async function ensureSeed(fs: Firestore) {
+  const marker = fs.collection(C.meta).doc('seed');
+  if ((await marker.get()).exists) return;
+  const now = new Date();
+  const batch = fs.batch();
+  SUDAN_STATES.forEach((s, i) => batch.set(fs.collection(C.states).doc(s.code), { ...s, order: i, active: true }, { merge: true }));
+  BLOOD_TYPES.forEach((code, i) =>
+    batch.set(fs.collection(C.bloodTypes).doc(code), { code, note: '', order: i, active: true }, { merge: true }),
+  );
+  SEED_QUOTES.forEach((q, i) =>
+    batch.set(fs.collection(C.quotes).doc(`seed-${i + 1}`), { source: '', active: true, createdAt: now, ...q }, { merge: true }),
+  );
+  batch.set(marker, { version: SEED_VERSION, at: now });
+  await batch.commit();
 }
 
 const SEED_QUOTES = [

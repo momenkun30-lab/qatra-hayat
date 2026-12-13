@@ -6,7 +6,8 @@ import QuoteCard from '@/components/QuoteCard';
 import { ConfirmReady, DeleteAccount, LogDonation, SignOutButton, VisibilityToggle } from '@/components/ProfileActions';
 import { currentUser } from '@/lib/auth';
 import { getStates, pickQuote, stateName } from '@/lib/data';
-import { Donor, type DonorDoc } from '@/lib/models';
+import { db } from '@/lib/db';
+import { C, fromSnap, type DonorDoc } from '@/lib/models';
 import { availabilityOf, daysUntil } from '@/lib/deferral';
 import { formatDate, toInputDate } from '@/lib/format';
 import { formatPhone, publicDisplayName } from '@/lib/phone';
@@ -19,7 +20,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const user = await currentUser();
   if (!user) redirect('/login?next=/profile');
-  const donor = await Donor.findOne({ userId: user._id }).lean<DonorDoc>();
+  const donor = fromSnap<DonorDoc>(await (await db()).collection(C.donors).doc(user._id).get());
   if (!donor) redirect('/register');
 
   const [states, welcomeQuote] = await Promise.all([getStates(true), sp.welcome ? pickQuote('register_done') : Promise.resolve(null)]);

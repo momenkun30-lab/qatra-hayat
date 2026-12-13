@@ -1,35 +1,32 @@
 import Link from 'next/link';
 import { db } from '@/lib/db';
-import { AuditLog, Donor, Report, User } from '@/lib/models';
+import { C, list, type AuditDoc } from '@/lib/models';
+import { allDonors, countBy, isAvailableNow, time } from '@/lib/admin-data';
 import { getStates } from '@/lib/data';
 import { BLOOD_TYPES } from '@/lib/constants';
 import { formatDate } from '@/lib/format';
 
 export default async function AdminHome() {
-  await db();
+  const fs = await db();
   const now = new Date();
-  const weekAgo = new Date(now.getTime() - 7 * 24 * 3600 * 1000);
-  const availableFilter = {
-    visible: true,
-    suspended: false,
-    awaitingConfirm: { $ne: true },
-    $or: [{ unavailableUntil: null }, { unavailableUntil: { $lte: now } }],
-  };
-
-  const [total, available, resting, hidden, suspended, users, openReports, newThisWeek, byState, byType, audit, states] = await Promise.all([
-    Donor.countDocuments(),
-    Donor.countDocuments(availableFilter),
-    Donor.countDocuments({ unavailableUntil: { $gt: now } }),
-    Donor.countDocuments({ visible: false }),
-    Donor.countDocuments({ suspended: true }),
-    User.countDocuments(),
-    Report.countDocuments({ status: 'open' }),
-    Donor.countDocuments({ createdAt: { $gte: weekAgo } }),
-    Donor.aggregate<{ _id: string; n: number }>([{ $group: { _id: '$stateCode', n: { $sum: 1 } } }, { $sort: { n: -1 } }]),
-    Donor.aggregate<{ _id: string; n: number }>([{ $group: { _id: '$bloodType', n: { $sum: 1 } } }]),
-    AuditLog.find().sort({ createdAt: -1 }).limit(8).lean(),
+  const weekAgo = now.getTime() - 7 * 24 * 3600 * 1000;
+  const [donors, usersCount, openReports, audit, states] = await Promise.all([
+    allDonors(),
+    fs.collection(C.users).count().get(),
+    fs.collection(C.reports).where('status', '==', 'open').count().get(),
+    list<AuditDoc>(fs.collection(C.audit).orderBy('createdAt', 'desc').limit(8)),
     getStates(true),
   ]);
+  const total = donors.length;
+  const available = donors.filter((d) => isAvailableNow(d, now)).length;
+  const resting = donors.filter((d) => time(d.unavailableUntil) > now.getTime()).length;
+  const hidden = donors.filter((d) => !d.visible).length;
+  const suspended = donors.filter((d) => d.suspended).length;
+  const users = usersCount.data().count;
+  const openReportsCount = openReports.data().count;
+  const newThisWeek = donors.filter((d) => time(d.createdAt) >= weekAgo).length;
+  const byState = [...countBy(donors, (d) => d.stateCode)].map(([_id, n]) => ({ _id, n })).sort((a, b) => b.n - a.n);
+  const byType = [...countBy(donors, (d) => d.bloodType)].map(([_id, n]) => ({ _id, n }));
 
   const stateNames = new Map(states.map((s) => [s.code, s.nameAr]));
   const typeMap = new Map(byType.map((t) => [t._id, t.n]));
@@ -47,7 +44,7 @@ export default async function AdminHome() {
         <Stat label="مخفيون باختيارهم" value={hidden} />
         <Stat label="موقوفون" value={suspended} tone="danger" />
         <Link href="/admin/reports" className="block">
-          <Stat label="بلاغات مفتوحة" value={openReports} tone={openReports ? 'danger' : undefined} />
+          <Stat label="بلاغات مفتوحة" value={openReportsCount} tone={openReportsCount ? 'danger' : undefined} />
         </Link>
       </div>
 

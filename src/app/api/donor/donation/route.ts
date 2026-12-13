@@ -1,5 +1,6 @@
 import { fail, guardUser, json, readJson } from '@/lib/api';
-import { Donation, Donor } from '@/lib/models';
+import { db } from '@/lib/db';
+import { C, fromSnap, list, type DonationDoc, type DonorDoc } from '@/lib/models';
 import { donationSchema } from '@/lib/validation';
 import { computeUnavailableUntil, type Sex } from '@/lib/deferral';
 
@@ -10,7 +11,9 @@ export async function POST(req: Request) {
   const parsed = donationSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail('راجع بيانات التبرع');
 
-  const donor = await Donor.findOne({ userId: g.user._id });
+  const fs = await db();
+  const donorRef = fs.collection(C.donors).doc(g.user._id);
+  const donor = fromSnap<DonorDoc>(await donorRef.get());
   if (!donor) return fail('لا يوجد ملف متبرع', 404);
 
   const result = computeUnavailableUntil({
@@ -21,22 +24,31 @@ export async function POST(req: Request) {
   });
   if (!result.ok) return fail(result.error, 422);
 
-  donor.set({
+  await donorRef.update({
     lastDonationAt: parsed.data.donatedAt,
     lastDonationType: parsed.data.type,
     unavailableUntil: result.until,
     awaitingConfirm: true,
     availableNotifiedAt: null,
+    updatedAt: new Date(),
   });
-  await donor.save();
 
   // سجل التبرع للإحصائيات: بانتظار تأكيد الإدارة، ولا نكرر تبرعاً بنفس اليوم
   const day = new Date(parsed.data.donatedAt);
   day.setUTCHours(0, 0, 0, 0);
-  const next = new Date(day.getTime() + 24 * 60 * 60 * 1000);
-  const exists = await Donation.exists({ donorId: donor._id, donatedAt: { $gte: day, $lt: next }, status: { $ne: 'rejected' } });
-  if (!exists) {
-    await Donation.create({ donorId: donor._id, type: parsed.data.type, donatedAt: parsed.data.donatedAt });
+  const next = day.getTime() + 24 * 60 * 60 * 1000;
+  const mine = await list<DonationDoc>(fs.collection(C.donations).where('donorId', '==', donor._id));
+  const sameDay = mine.some((d) => d.status !== 'rejected' && +new Date(d.donatedAt) >= day.getTime() && +new Date(d.donatedAt) < next);
+  if (!sameDay) {
+    await fs.collection(C.donations).add({
+      donorId: donor._id,
+      type: parsed.data.type,
+      donatedAt: parsed.data.donatedAt,
+      status: 'pending',
+      reviewedAt: null,
+      reviewedBy: '',
+      createdAt: new Date(),
+    });
   }
   return json({ ok: true, until: result.until.toISOString() });
 }

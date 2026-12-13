@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { signOut } from 'next-auth/react';
 import { CheckCircle2, Droplet, Eye, EyeOff, Loader2, LogOut, Trash2 } from 'lucide-react';
 import { DONATION_TYPES, type DonationType } from '@/lib/constants';
 
@@ -143,9 +142,15 @@ export function LogDonation({ today }: { today: string }) {
   );
 }
 
+/** إنهاء الجلسة على الخادم ثم الانتقال */
+async function endSession(to: string) {
+  await fetch('/api/session', { method: 'DELETE' }).catch(() => undefined);
+  window.location.assign(to);
+}
+
 export function SignOutButton() {
   return (
-    <button type="button" onClick={() => signOut({ callbackUrl: '/' })} className="btn-ghost">
+    <button type="button" onClick={() => endSession('/')} className="btn-ghost">
       <LogOut size={18} aria-hidden />
       تسجيل الخروج
     </button>
@@ -182,7 +187,7 @@ export function DeleteAccount() {
             setBusy(true);
             try {
               await post('/api/donor', {}, 'DELETE');
-              await signOut({ callbackUrl: '/?deleted=1' });
+              await endSession('/?deleted=1');
             } catch (e) {
               setError((e as Error).message);
               setBusy(false);

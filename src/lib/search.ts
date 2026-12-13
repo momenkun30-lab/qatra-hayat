@@ -1,5 +1,5 @@
 import { db } from './db';
-import { Donor, type DonorDoc } from './models';
+import { C, list, type DonorDoc } from './models';
 import { computeRings } from './rings';
 import { availabilityOf, type AvailabilityState } from './deferral';
 import { publicDisplayName } from './phone';
@@ -26,23 +26,19 @@ export async function searchDonors(params: {
   bloodType: string;
   ring: number;
 }): Promise<{ donors: PublicDonor[]; available: number; unavailable: number }> {
-  await db();
   const rings = computeRings(params.states, params.origin);
   const activeCodes = new Set(params.states.filter((s) => s.active).map((s) => s.code));
   const codes = [...rings.entries()].filter(([c, r]) => r <= params.ring && activeCodes.has(c)).map(([c]) => c);
   if (codes.length === 0) return { donors: [], available: 0, unavailable: 0 };
 
-  const rows = await Donor.find({
-    bloodType: params.bloodType,
-    stateCode: { $in: codes },
-    visible: true,
-    suspended: false,
-    showPhone: true,
-  })
-    .select('fullName bloodType stateCode city unavailableUntil awaitingConfirm lastConfirmedAt')
-    .sort({ lastConfirmedAt: -1 })
-    .limit(RESULT_LIMIT * 2)
-    .lean<DonorDoc[]>();
+  // استعلام لكل ولاية بمطابقة تامة (فصيلة + ولاية): لا يحتاج فهارس مركّبة في Firestore
+  const fs = await db();
+  const perState = await Promise.all(
+    codes.map((code) =>
+      list<DonorDoc>(fs.collection(C.donors).where('bloodType', '==', params.bloodType).where('stateCode', '==', code).limit(RESULT_LIMIT * 2)),
+    ),
+  );
+  const rows = perState.flat().filter((d) => d.visible && !d.suspended && d.showPhone);
 
   const now = new Date();
   const names = new Map(params.states.map((s) => [s.code, s.nameAr]));
@@ -57,7 +53,7 @@ export async function searchDonors(params: {
         stateName: names.get(d.stateCode) ?? d.stateCode,
         city: d.city,
         status,
-        availableFrom: status === 'resting' && d.unavailableUntil ? d.unavailableUntil.toISOString() : null,
+        availableFrom: status === 'resting' && d.unavailableUntil ? new Date(d.unavailableUntil).toISOString() : null,
         ring: rings.get(d.stateCode) ?? 4,
         _confirmed: d.lastConfirmedAt ? new Date(d.lastConfirmedAt).getTime() : 0,
       };

@@ -1,20 +1,19 @@
 import { Ban, RotateCcw, ShieldCheck, ShieldOff } from 'lucide-react';
 import AdminButton from '@/components/admin/AdminButton';
 import { currentAdmin } from '@/lib/auth';
-import { Donor, User, type UserDoc } from '@/lib/models';
+import { allDonors, allUsers, time } from '@/lib/admin-data';
 import { formatDate } from '@/lib/format';
-
-function escapeRegex(s: string) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const sp = await searchParams;
   const me = await currentAdmin();
   const q = (sp.q ?? '').trim().slice(0, 80);
-  const filter = q ? { $or: [{ email: { $regex: escapeRegex(q), $options: 'i' } }, { name: { $regex: escapeRegex(q), $options: 'i' } }] } : {};
-  const users = await User.find(filter).sort({ createdAt: -1 }).limit(100).lean<(UserDoc & { createdAt: Date })[]>();
-  const donorIds = new Set((await Donor.find({ userId: { $in: users.map((u) => u._id) } }).select('userId').lean()).map((d) => String(d.userId)));
+  const needle = q.toLowerCase();
+  const users = (await allUsers())
+    .filter((u) => !needle || u.email.toLowerCase().includes(needle) || (u.name ?? '').toLowerCase().includes(needle))
+    .sort((a, b) => time(b.createdAt) - time(a.createdAt))
+    .slice(0, 100);
+  const donorIds = new Set((await allDonors()).map((d) => d.userId));
 
   return (
     <div className="grid gap-5">

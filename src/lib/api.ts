@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import type { ZodError } from 'zod';
 import { currentAdmin, currentUser } from './auth';
-import { AuditLog, type UserDoc } from './models';
+import { C, type UserDoc } from './models';
+import { firestore } from './firebase-admin';
 
 export function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -40,7 +41,7 @@ export function clientIp(req: Request): string {
 
 export function hashIp(ip: string): string {
   return createHash('sha256')
-    .update(`${ip}:${process.env.NEXTAUTH_SECRET ?? 'qatra'}`)
+    .update(`${ip}:${process.env.APP_SECRET ?? process.env.NEXTAUTH_SECRET ?? 'qatra'}`)
     .digest('hex')
     .slice(0, 40);
 }
@@ -70,7 +71,10 @@ export async function guardAdmin(req: Request): Promise<Guard> {
 }
 
 export async function audit(admin: UserDoc, action: string, target = '') {
-  await AuditLog.create({ adminEmail: admin.email, action, target }).catch(() => undefined);
+  await firestore()
+    .collection(C.audit)
+    .add({ adminEmail: admin.email, action, target, createdAt: new Date() })
+    .catch(() => undefined);
 }
 
 /** التحقق من Cloudflare Turnstile إن كان مفعّلاً */
