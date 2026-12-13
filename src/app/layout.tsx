@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Cinzel, IBM_Plex_Sans_Arabic, Inter, Noto_Naskh_Arabic } from 'next/font/google';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import FooterGate from '@/components/FooterGate';
 import ServiceWorker from '@/components/ServiceWorker';
 import SdGenesisStrip from '@/components/SdGenesisStrip';
 import { SITE_URL } from '@/lib/site';
@@ -85,7 +86,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <Header />
         <main id="main">{children}</main>
-        <Footer />
+        <FooterGate>
+          <Footer />
+        </FooterGate>
         <SdGenesisStrip />
         <ServiceWorker />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
