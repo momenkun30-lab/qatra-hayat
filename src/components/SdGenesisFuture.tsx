@@ -1,7 +1,9 @@
+import Crown3D from './Crown3D';
+
 /**
  * إطار «حيثما تجد SD تجد المستقبل» — مستوحى من لوحة SD GENESIS نفسها:
  * - نفس الإطار المعدني المتدفق (ذهبي · فضي · أخضر زمردي) والخلفية الفضائية الرقمية.
- * - تاج معدني ثلاثي الأبعاد متصل بمنتصف الحافة العلوية.
+ * - تاج ثلاثي الأبعاد (Crown3D) على منتصف الحافة العلوية.
  * - دائرة الشعار الأصلي في منتصف الحافة السفلية: نصفها داخل الإطار ونصفها خارجه.
  * - في العبارتين يحل شعار SD الأصلي (مقصوصاً من الملف الأصلي بلا كلمة GENESIS) محل الحرفين.
  */
@@ -19,15 +21,8 @@ export default function SdGenesisFuture() {
     <section className="sdg-showcase sdg-future" aria-label="حيثما تجد SD تجد المستقبل">
       <div className="sdg-panel sdg-future__panel">
         <span aria-hidden className="sdg-frame-fx" />
-        {/* التاج: جزء من الإطار نفسه بنفس التدرج المتحرك */}
-        <div aria-hidden className="sdg-future__crown">
-          <span className="sdg-future__crown-metal" />
-          <span className="sdg-future__crown-bevel" />
-          <span className="sdg-future__gem sdg-future__gem--l" />
-          <span className="sdg-future__gem sdg-future__gem--c" />
-          <span className="sdg-future__gem sdg-future__gem--r" />
-          <span className="sdg-future__jewel" />
-        </div>
+        {/* التاج ثلاثي الأبعاد نفسه، جالساً على منتصف الحافة العلوية */}
+        <Crown3D className="sdg-future__crown3d" />
 
         <div className="sdg-panel__space">
           <span aria-hidden className="sdg-space__layer sdg-space__nebula" />

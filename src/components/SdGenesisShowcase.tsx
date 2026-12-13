@@ -1,5 +1,6 @@
 import SdGenesisWave from './SdGenesisWave';
 import ExpandableAbout from './ExpandableAbout';
+import Crown3D from './Crown3D';
 
 /**
  * لوحة SD GENESIS التعريفية:
@@ -11,9 +12,11 @@ import ExpandableAbout from './ExpandableAbout';
  */
 export default function SdGenesisShowcase({ lead, rest }: { lead: string; rest: string[] }) {
   return (
-    <div className="sdg-showcase">
+    <div className="sdg-showcase sdg-showcase--crowned">
       <div className="sdg-panel">
         <span aria-hidden className="sdg-frame-fx" />
+        {/* تاج ثلاثي الأبعاد يجلس فوق لوحة FROM SD GENESIS */}
+        <Crown3D className="sdg-showcase__crown3d" />
         <div className="sdg-crown">
           <span aria-hidden className="sdg-crown__edge" />
           <span aria-hidden className="sdg-crown__fill" />
