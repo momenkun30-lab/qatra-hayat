@@ -1535,13 +1535,12 @@
 .qh-stream__cell--7 { --s: 140px; --b: 8px; --o: 0.35; --r: -8deg; bottom: -40px; inset-inline-end: 22%; }
 .qh-stream__cell--8 { --s: 62px; --b: 2px; --o: 0.55; --r: 60deg; top: 42%; inset-inline-start: 4%; }
 .qh-stream__cell--9 { --s: 84px; --b: 6px; --o: 0.4; --r: -48deg; top: 4%; inset-inline-end: 24%; }
-/* ظل سينمائي: يغمّق الأطراف وخلف النص حتى يبقى الكلام واضحاً فوق الكريات */
+/* ظل سينمائي خفيف في الأعلى والأسفل فقط؛ الوسط مكشوف حتى تُرى الكريات خلف النص */
 .qh-stream__shade {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(70% 38% at 50% 34%, rgba(5, 1, 2, 0.62), rgba(5, 1, 2, 0.2) 70%, transparent 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.05) 30%, rgba(0, 0, 0, 0.05) 70%, rgba(8, 3, 4, 0.85) 100%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 72%, rgba(8, 3, 4, 0.8) 100%);
 }
 
 /* ══ النص التعريفي أسفل العنوان ══ */
@@ -1549,17 +1548,17 @@
   position: relative;
   margin: 26px auto 0;
   max-width: 40rem;
-  padding: 18px 20px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: linear-gradient(180deg, rgba(10, 2, 4, 0.55), rgba(10, 2, 4, 0.38));
-  box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 4px 6px;
+  /* بلا صندوق: النص الأبيض مباشرة فوق كريات الدم، وظل داكن حول الحروف يحفظ وضوحه */
   text-align: center;
   font-size: clamp(18px, 4.7vw, 22px);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 2.05;
   color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 18px rgba(0, 0, 0, 0.6);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.95),
+    0 2px 8px rgba(0, 0, 0, 0.75),
+    0 0 22px rgba(30, 0, 5, 0.75);
   animation: qh-intro-rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
 }
 @keyframes qh-intro-rise {
