@@ -41,7 +41,7 @@ export function clientIp(req: Request): string {
 
 export function hashIp(ip: string): string {
   return createHash('sha256')
-    .update(`${ip}:${process.env.APP_SECRET ?? process.env.NEXTAUTH_SECRET ?? 'qatra'}`)
+    .update(`${ip}:${process.env.APP_SECRET ?? 'qatra'}`)
     .digest('hex')
     .slice(0, 40);
 }

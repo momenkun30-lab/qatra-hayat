@@ -35,6 +35,7 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS · Firebase (Authenticatio
 | `NEXT_PUBLIC_FIREBASE_APP_ID` | قيمة `appId` |
 | `APP_SECRET` و`CRON_SECRET` | نص عشوائي طويل (32 حرفاً أو أكثر) لكل منهما |
 | `ADMIN_EMAILS` | بريد Google الخاص بك ليصبح حسابك مديراً تلقائياً |
+| `NEXT_PUBLIC_SITE_URL` (اختياري) | عنوان الموقع إن تغيّر النطاق؛ الافتراضي `https://qatra-hayat.vercel.app` |
 
 ثم **Deployments ← ⋯ ← Redeploy**. مهمة Cron اليومية مفعّلة عبر `vercel.json`.
 المتغيرات القديمة (`MONGODB_URI` و`GOOGLE_CLIENT_ID` و`GOOGLE_CLIENT_SECRET` و`NEXTAUTH_URL` و`NEXTAUTH_SECRET`) لم تعد مستخدمة ويمكن حذفها.

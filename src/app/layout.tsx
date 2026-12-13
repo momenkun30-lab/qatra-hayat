@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ServiceWorker from '@/components/ServiceWorker';
 import SdGenesisStrip from '@/components/SdGenesisStrip';
+import { SITE_URL } from '@/lib/site';
 import './globals.css';
 
 const plex = IBM_Plex_Sans_Arabic({
@@ -31,7 +32,7 @@ const naskh = Noto_Naskh_Arabic({
   variable: '--font-naskh',
 });
 
-const siteUrl = process.env.NEXTAUTH_URL ?? 'https://qatra-hayat.vercel.app';
+const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

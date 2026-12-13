@@ -2,6 +2,9 @@ import { z } from 'zod';
 import { BLOOD_TYPES, DONATION_TYPES, QUOTE_KINDS, QUOTE_PLACEMENTS, REPORT_REASONS } from './constants';
 import { normalizeSudanPhone } from './phone';
 
+/** معرّف مستند Firestore: مصدر واحد لكل المسارات */
+const docId = () => z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
+
 const text = (min: number, max: number, label: string) =>
   z
     .string({ required_error: `${label} مطلوب` })
@@ -45,13 +48,13 @@ export const statusSchema = z.object({
 });
 
 export const reportSchema = z.object({
-  donorId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
+  donorId: docId(),
   reason: z.enum(Object.keys(REPORT_REASONS) as [keyof typeof REPORT_REASONS, ...(keyof typeof REPORT_REASONS)[]]),
   note: z.string().trim().max(500).optional().default(''),
 });
 
 export const revealSchema = z.object({
-  donorId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
+  donorId: docId(),
   token: z.string().max(4096).optional(),
 });
 
@@ -71,7 +74,7 @@ export const quoteSchema = z
   });
 
 /** معرّف مستند Firestore (معرّف المستخدم أو المعرّف التلقائي) */
-export const objectId = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
+export const objectId = docId();
 
 export const donationReviewSchema = z.object({
   status: z.enum(['confirmed', 'rejected']),

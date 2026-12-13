@@ -2,7 +2,7 @@ import {
   add, invert, lerp3, lookAt, mix, mul, norm, perspective, qAxis, qMul, rng, scale, sstep, sub, trs, type Q, type V3,
 } from './math';
 import { cameraAt, type CamOut, type CellInfo } from './camera';
-import { buildCellMesh, buildVessel, halfThickness, sampleInterior, sampleSurface, VesselPath } from './geometry';
+import { buildCellMesh, buildVessel, sampleInterior, sampleSurface, VesselPath } from './geometry';
 import * as S from './shaders';
 import { storyAt, T } from './timeline';
 
@@ -623,4 +623,3 @@ export function createEngine(canvas: HTMLCanvasElement, quality: Quality, opts: 
   };
 }
 
-export const halfThicknessForTests = halfThickness;

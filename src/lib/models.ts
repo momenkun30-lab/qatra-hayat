@@ -121,5 +121,3 @@ export async function list<T extends { _id: string }>(q: Query): Promise<T[]> {
   return fromQuery<T>(await q.get());
 }
 
-/** معرّفات Firestore: معرّف المستخدم (Auth UID) أو المعرّف التلقائي */
-export const DOC_ID = /^[A-Za-z0-9_-]{1,128}$/;

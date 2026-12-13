@@ -32,10 +32,6 @@ export function formatPhone(e164: string): string {
   return m ? `+249 ${m[1]} ${m[2]} ${m[3]}` : e164;
 }
 
-export function telLink(e164: string): string {
-  return `tel:${e164}`;
-}
-
 export function whatsappLink(e164: string, message: string): string {
   return `https://wa.me/${e164.replace('+', '')}?text=${encodeURIComponent(message)}`;
 }

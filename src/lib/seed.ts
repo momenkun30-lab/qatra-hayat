@@ -2,24 +2,42 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { BLOOD_TYPES, SUDAN_STATES } from './constants';
 import { C } from './models';
 
-const SEED_VERSION = 1;
+const SEED_VERSION = 2;
 
 /**
  * بيانات مرجعية فقط (الولايات، الفصائل، النصوص الموثقة). لا يوجد أي متبرع وهمي.
  * تُكتب مرة واحدة بمعرّفات ثابتة، فلو بدأت نسختان من الخادم معاً لا يتكرر شيء.
+ *
+ * الإصدار 2: إصلاح ذاتي — إن نقصت أي ولاية من الولايات الثماني عشرة أو أي فصيلة
+ * (حذف بالخطأ مثلاً) تُضاف من جديد، دون المساس بما عدّله المدير (الاسم، الجوار، التفعيل).
  */
 export async function ensureSeed(fs: Firestore) {
   const marker = fs.collection(C.meta).doc('seed');
-  if ((await marker.get()).exists) return;
+  const snap = await marker.get();
+  const version = snap.exists ? Number(snap.data()?.version ?? 1) : 0;
+  if (version >= SEED_VERSION) return;
+
   const now = new Date();
   const batch = fs.batch();
-  SUDAN_STATES.forEach((s, i) => batch.set(fs.collection(C.states).doc(s.code), { ...s, order: i, active: true }, { merge: true }));
-  BLOOD_TYPES.forEach((code, i) =>
-    batch.set(fs.collection(C.bloodTypes).doc(code), { code, note: '', order: i, active: true }, { merge: true }),
-  );
-  SEED_QUOTES.forEach((q, i) =>
-    batch.set(fs.collection(C.quotes).doc(`seed-${i + 1}`), { source: '', active: true, createdAt: now, ...q }, { merge: true }),
-  );
+  if (version === 0) {
+    SUDAN_STATES.forEach((s, i) => batch.set(fs.collection(C.states).doc(s.code), { ...s, order: i, active: true }, { merge: true }));
+    BLOOD_TYPES.forEach((code, i) =>
+      batch.set(fs.collection(C.bloodTypes).doc(code), { code, note: '', order: i, active: true }, { merge: true }),
+    );
+    SEED_QUOTES.forEach((q, i) =>
+      batch.set(fs.collection(C.quotes).doc(`seed-${i + 1}`), { source: '', active: true, createdAt: now, ...q }, { merge: true }),
+    );
+  } else {
+    const [states, types] = await Promise.all([fs.collection(C.states).get(), fs.collection(C.bloodTypes).get()]);
+    const haveStates = new Set(states.docs.map((d) => d.id));
+    const haveTypes = new Set(types.docs.map((d) => d.id));
+    SUDAN_STATES.forEach((s, i) => {
+      if (!haveStates.has(s.code)) batch.set(fs.collection(C.states).doc(s.code), { ...s, order: i, active: true });
+    });
+    BLOOD_TYPES.forEach((code, i) => {
+      if (!haveTypes.has(code)) batch.set(fs.collection(C.bloodTypes).doc(code), { code, note: '', order: i, active: true });
+    });
+  }
   batch.set(marker, { version: SEED_VERSION, at: now });
   await batch.commit();
 }

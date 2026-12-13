@@ -1294,17 +1294,6 @@
   letter-spacing: 0.08em;
   color: #cfcac2;
 }
-.sdg-copy {
-  margin: 0;
-  padding: 18px 16px 20px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #6b6466;
-  border-top: 1px solid transparent;
-  border-image: linear-gradient(90deg, transparent, #e2a31f, #42c254, transparent) 1;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .sdg-flow__step { opacity: 1; transform: none; }
@@ -1437,7 +1426,7 @@
   border-top: 1px solid transparent;
   border-image: linear-gradient(90deg, transparent, #e2a31f, #42c254, transparent) 1;
 }
-.sdg-copyright .sdg-copy {
+.sdg-copy {
   margin: 0;
   padding: 0;
   border: 0;

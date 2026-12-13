@@ -1,4 +1,6 @@
+import { timingSafeEqual } from 'node:crypto';
 import { json } from '@/lib/api';
+import { SITE_URL } from '@/lib/site';
 import { db } from '@/lib/db';
 import { C, fromSnap, list, type DonorDoc, type UserDoc } from '@/lib/models';
 
@@ -10,7 +12,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
+  if (!secret || !sameSecret(req.headers.get('authorization') ?? '', `Bearer ${secret}`)) {
     return json({ ok: false }, 401);
   }
   const fs = await db();
@@ -32,12 +34,11 @@ async function sendAvailableEmail(to: string, firstName: string): Promise<boolea
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!key || !from) return false;
-  const site = process.env.NEXTAUTH_URL ?? '';
   const html = `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:16px;line-height:1.8;color:#1D1B1C">
     <p>أهلاً ${escapeHtml(firstName)}،</p>
     <p>انتهت فترة الراحة بعد تبرعك الأخير. شكراً لأنك كنت سبباً في حياة إنسان.</p>
     <p>إن كنت بصحة جيدة ومستعداً للتبرع مجدداً، أكّد جاهزيتك لتظهر للباحثين:</p>
-    <p><a href="${site}/profile" style="background:#C81E3A;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;display:inline-block">أنا مستعد</a></p>
+    <p><a href="${SITE_URL}/profile" style="background:#C81E3A;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;display:inline-block">أنا مستعد</a></p>
     <p style="color:#6B6466;font-size:14px">قطرة حياة — لا تظهر في البحث إلا بعد تأكيدك.</p></div>`;
   try {
     const r = await fetch('https://api.resend.com/emails', {
@@ -53,4 +54,11 @@ async function sendAvailableEmail(to: string, firstName: string): Promise<boolea
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
+}
+
+/** مقارنة ثابتة الزمن حتى لا يُستنتج السر من زمن الاستجابة */
+function sameSecret(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
 }
