@@ -18,6 +18,7 @@ export default function SdGenesisFuture() {
   return (
     <section className="sdg-showcase sdg-future" aria-label="حيثما تجد SD تجد المستقبل">
       <div className="sdg-panel sdg-future__panel">
+        <span aria-hidden className="sdg-frame-fx" />
         {/* التاج: جزء من الإطار نفسه بنفس التدرج المتحرك */}
         <div aria-hidden className="sdg-future__crown">
           <span className="sdg-future__crown-metal" />

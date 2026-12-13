@@ -13,6 +13,7 @@ export default function SdGenesisShowcase({ lead, rest }: { lead: string; rest: 
   return (
     <div className="sdg-showcase">
       <div className="sdg-panel">
+        <span aria-hidden className="sdg-frame-fx" />
         <div className="sdg-crown">
           <span aria-hidden className="sdg-crown__edge" />
           <span aria-hidden className="sdg-crown__fill" />

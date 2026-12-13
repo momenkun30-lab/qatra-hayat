@@ -26,6 +26,7 @@ export default function DonorLeaderboard({ rows }: { rows: LeaderRow[] | null })
 
   return (
     <div className="sdg-board sdg-board--sealed" id="leaderboard">
+      <span aria-hidden className="sdg-frame-fx" />
       {/* دائرة الشعار بنفس تصميم دائرة SD GENESIS: في منتصف الحافة العلوية، نصفها داخل الإطار ونصفها خارجه */}
       <div className="sdg-seal sdg-seal--top sdg-seal--alr">
         <span className="qh-orb">

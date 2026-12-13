@@ -15,6 +15,7 @@ export default function BloodStats({ data }: { data: { total: number; types: Blo
   const max = data ? Math.max(1, ...data.types.map((t) => t.count)) : 1;
   return (
     <div className="sdg-board sdg-board--stats">
+      <span aria-hidden className="sdg-frame-fx" />
       <div className="sdg-board__inner">
         <header className="sdg-board__head">
           <h2 className="sdg-board__title">المتبرعون حسب فصيلة الدم</h2>
