@@ -18,6 +18,7 @@ export default function SkipFrame({ onSkip, sound }: Props) {
             <button
               type="button"
               onClick={sound.toggle}
+              data-sound-toggle
               aria-pressed={sound.on}
               aria-label={sound.on ? 'كتم الصوت' : 'تشغيل الصوت'}
               className="qh-skipframe__btn qh-skipframe__icon"

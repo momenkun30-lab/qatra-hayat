@@ -2,16 +2,23 @@ import { CAMERA_EVENTS as EV, storyAt, T, wallAt } from './timeline';
 
 /**
  * موسيقى ومؤثرات تُولَّد داخل المتصفح (Web Audio) — بلا ملفات صوتية للتحميل.
- * تبدأ فقط بعد ضغطة المستخدم (سياسة المتصفحات)، ويمكن تشغيلها من أي لحظة في الافتتاحية.
+ * تبدأ مشغّلة تلقائياً؛ وإن منعها المتصفح قبل أول تفاعل تبدأ مع أول لمسة، ويمكن كتمها أو تشغيلها من أي لحظة.
  */
-export type Score = { mute: () => void; stopSoon: () => void; transition: () => void };
+export type Score = {
+  mute: () => void;
+  stopSoon: () => void;
+  transition: () => void;
+  /** هل سمح المتصفح بتشغيل الصوت فعلاً؟ (بعض المتصفحات تمنعه قبل أول لمسة) */
+  running: () => boolean;
+};
 
 export function startScore(atTime: number, offline?: OfflineAudioContext): Score | null {
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC && !offline) return null;
   // offline: لتصدير الصوت إلى ملف (معاينة الفيديو) دون تشغيله
   const ctx: BaseAudioContext = offline ?? new AC!();
-  if (!offline) void (ctx as AudioContext).resume();
+  // قد يرفض المتصفح التشغيل قبل أول تفاعل؛ نتجاهل الرفض (يُعاد التشغيل مع أول لمسة)
+  if (!offline) void (ctx as AudioContext).resume().catch(() => undefined);
   const now = ctx.currentTime + 0.05;
   // الأحداث مكتوبة بزمن القصة؛ نحولها للزمن الحقيقي (بعد الإبطاء والتسريع) قبل جدولتها
   const at = (sec: number) => now + Math.max(0, wallAt(sec) - atTime);
@@ -378,5 +385,6 @@ export function startScore(atTime: number, offline?: OfflineAudioContext): Score
     mute: () => fadeAndClose(0.25),
     stopSoon: () => fadeAndClose(2.6),
     transition: () => transition(),
+    running: () => (offline ? true : (ctx as AudioContext).state === 'running'),
   };
 }

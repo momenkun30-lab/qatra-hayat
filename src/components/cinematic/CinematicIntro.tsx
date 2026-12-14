@@ -1,12 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import SdGenesisCredit from '../SdGenesisCredit';
 import SkipFrame from '../SkipFrame';
 import { measureStage } from '../introStage';
 import { createEngine, type Engine } from './engine';
 import { startScore, type Score } from './audio';
-import { CAPTIONS, CREDIT, storyAt, WALL_END } from './timeline';
+import { CAPTIONS, storyAt, WALL_END } from './timeline';
 import type { Quality } from './support';
 
 const DROP = 'M32 3C32 3 7 33 7 51.5C7 65.6 18.2 77 32 77C45.8 77 57 65.6 57 51.5C57 33 32 3 32 3Z';
@@ -27,8 +26,9 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
   const timeRef = useRef(0);
   const finishingRef = useRef(false);
   const [caption, setCaption] = useState(-1);
-  const [credit, setCredit] = useState(false);
-  const [sound, setSound] = useState(false);
+  // الصوت مشغّل افتراضياً عند كل دخول، والمستخدم هو من يكتمه
+  const [sound, setSound] = useState(true);
+  const wantSound = useRef(true);
   const [reveal, setReveal] = useState<null | { from: DOMRect | null }>(null);
   const [ready, setReady] = useState(false);
 
@@ -38,7 +38,6 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
     scoreRef.current?.transition();
     scoreRef.current?.stopSoon();
     setCaption(-1);
-    setCredit(false);
     const target = document.querySelector('[data-brand-drop]')?.getBoundingClientRect() ?? null;
     setReveal({ from: target });
   }, []);
@@ -83,7 +82,7 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
     let start = performance.now();
     let pausedAt: number | null = null;
     let frames = 0, slowSum = 0, lastNow = start;
-    let capIdx = -1, creditOn = false, shown = false;
+    let capIdx = -1, shown = false;
 
     const loop = (now: number) => {
       const wall = (now - start) / 1000;
@@ -109,8 +108,6 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
 
       const ci = CAPTIONS.findIndex((c) => t >= c.from && t < c.to);
       if (ci !== capIdx) { capIdx = ci; setCaption(ci); }
-      const cr = t >= CREDIT.from && t < CREDIT.to;
-      if (cr !== creditOn) { creditOn = cr; setCredit(cr); }
 
       if (wall >= WALL_END) {
         finish();
@@ -199,12 +196,51 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
     return () => cancelAnimationFrame(raf);
   }, [reveal, onDone]);
 
+  /* الصوت يبدأ تلقائياً. إن منعه المتصفح (سياسة التشغيل التلقائي) نُعيد تشغيله
+     متزامناً مع الصورة عند أول لمسة أو ضغطة في أي مكان، ما لم يكتمه المستخدم. */
+  useEffect(() => {
+    const EVENTS = ['pointerup', 'touchend', 'mousedown', 'keydown', 'click'] as const;
+    const start = () => {
+      if (!wantSound.current || finishingRef.current || scoreRef.current) return;
+      const s = startScore(timeRef.current);
+      if (!s) {
+        wantSound.current = false;
+        setSound(false);
+        return;
+      }
+      scoreRef.current = s;
+    };
+    const disarm = () => EVENTS.forEach((ev) => window.removeEventListener(ev, onGesture, true));
+    function onGesture(e: Event) {
+      // زر الكتم يقرر بنفسه؛ لا نشغّل الصوت لحظة الضغط على الكتم
+      if ((e.target as Element | null)?.closest?.('[data-sound-toggle]')) return;
+      disarm();
+      start();
+    }
+    start();
+    const check = window.setTimeout(() => {
+      const s = scoreRef.current;
+      if (s && !s.running()) {
+        // المتصفح أوقفه: نتخلص من هذا المسار (زمنه متجمد) ونبدأ من جديد مع أول لمسة
+        s.mute();
+        scoreRef.current = null;
+        EVENTS.forEach((ev) => window.addEventListener(ev, onGesture, { capture: true, passive: true }));
+      }
+    }, 300);
+    return () => {
+      window.clearTimeout(check);
+      disarm();
+    };
+  }, []);
+
   const toggleSound = () => {
     if (sound) {
+      wantSound.current = false;
       scoreRef.current?.mute();
       scoreRef.current = null;
       setSound(false);
     } else {
+      wantSound.current = true;
       scoreRef.current = startScore(timeRef.current);
       setSound(Boolean(scoreRef.current));
     }
@@ -238,13 +274,6 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
         <h2 className="qh-intro-title qh-intro-title--dark sdg-wave sdg-wave--bright">صدقة جارية</h2>
       </div>
 
-      {/* FROM SD GENESIS */}
-      <div
-        className={`pointer-events-none absolute inset-x-0 bottom-[34%] flex justify-center transition-all duration-700 ${credit ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
-      >
-        <SdGenesisCredit variant="intro" />
-      </div>
-
       <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-4 sm:p-6">
         {/* شرح علمي لكل مرحلة */}
         <div className="pointer-events-none min-h-[60px] self-start" aria-live="polite">
@@ -257,8 +286,13 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
           )}
         </div>
 
+        {/* FROM SD GENESIS فوق زر التخطي: نص كبير بلا إطار ولا شعار، يتدرج ذهبي ← فضي ← أخضر */}
+        <div className="pointer-events-none flex justify-center">
+          <p dir="ltr" className="qh-intro-from qh-intro-title--dark sdg-wave sdg-wave--bright">FROM SD GENESIS</p>
+        </div>
+
         {/* زر التخطي داخل الإطار، في المنتصف */}
-        <div className="flex justify-center">
+        <div className="-mt-1 flex justify-center">
           <SkipFrame onSkip={finish} sound={{ on: sound, toggle: toggleSound }} />
         </div>
       </div>
