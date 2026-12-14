@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowLeft, Headset, Info, ShieldCheck, Stethoscope } from 'lucide-react';
-import Wordmark from './Wordmark';
+import FreePledge from './FreePledge';
 import CopyrightSeal from './CopyrightSeal';
 import SdGenesisFuture from './SdGenesisFuture';
 import PortalGalaxy from './portal/PortalGalaxy';
@@ -15,20 +15,16 @@ const INFO = [
 
 /**
  * التذييل بالترتيب:
- * روابط المنصة والتنبيه المهم ← القوالب الثلاثة (الإرشادات الطبية · عن المنصة · التواصل والدعم)
+ * إطار «منصة مجانية» ← روابط المنصة والتنبيه المهم ← القوالب الثلاثة (الإرشادات الطبية · عن المنصة · التواصل والدعم)
  * ← إطار «حيثما تجد SD تجد المستقبل» ← بوابة الزمن ← قالب تطوير الشركة (إطار مزخرف) ← حقوق الملكية.
  */
 export default function Footer() {
   return (
     <footer className="mt-20">
       <div className="border-t border-line bg-white">
-        <div className="container-qh grid gap-10 py-12 md:grid-cols-[1.4fr_1fr]">
-          <div>
-            <Wordmark />
-            <p className="mt-4 max-w-sm text-[15px] leading-7 text-ink-soft">
-              منصة تربط من يحتاج إلى الدم بمتبرعين متطوعين في كل ولايات السودان. مجانية بالكامل، بلا وسطاء.
-            </p>
-          </div>
+        <div className="container-qh grid gap-10 py-12">
+          {/* إطار «قطرة حياة منصة مجانية» وبداخله الشعار */}
+          <FreePledge />
           <nav aria-label="روابط المنصة" className="grid content-start gap-4 text-[15px]">
             {/* الأزرار الرئيسية بإطارات محفورة: ذهبي · فضي · أخضر زمردي */}
             <div className="flex flex-wrap gap-3">
