@@ -2914,3 +2914,12 @@
   .qh-banks-grid > :last-child { max-height: clamp(500px, 64vh, 680px); overflow-y: auto; padding-inline-end: 2px; }
   .qh-banks-grid .qh-banklist { max-height: none; overflow: visible; }
 }
+
+/* ══ الصفحات الداخلية: محتوى الصفحة أولاً ثم بوابة المستقبل تحته ══
+   - المحتوى يملأ الشاشة الأولى دائماً (حتى أثناء التحميل)، فلا تظهر البوابة بدل النموذج.
+   - overflow-anchor: لا يثبّت المتصفح الشاشة على البوابة حين يكتمل تحميل المحتوى فوقها. */
+#main:has(+ .qh-portal-section--page),
+html[data-inner-page] #main {
+  min-height: calc(100svh - var(--qh-stage-top, 72px));
+}
+.qh-portal-section--page { overflow-anchor: none; }
