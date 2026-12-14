@@ -52,6 +52,7 @@ export async function POST(req: Request) {
       tx.set(donorRef, {
         ...v.data,
         userId: uid,
+        ageAt: now,
         phoneConsentAt: now,
         geo: null,
         geoAt: null,
@@ -109,6 +110,7 @@ export async function PATCH(req: Request) {
         ...v.data,
         lastConfirmedAt: now,
         updatedAt: now,
+        ...(v.data.age !== donor.age ? { ageAt: now } : {}),
         ...(added.length ? { phoneConsentAt: now } : {}),
         // إيقاف الموافقة يحذف الموقع المخزَّن فوراً
         ...(v.data.locationConsent ? {} : { geo: null, geoAt: null }),

@@ -1,8 +1,8 @@
-import type { Firestore } from 'firebase-admin/firestore';
+import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import { BLOOD_TYPES, SUDAN_STATES } from './constants';
 import { C } from './models';
 
-const SEED_VERSION = 2;
+const SEED_VERSION = 3;
 
 /**
  * بيانات مرجعية فقط (الولايات، الفصائل، النصوص الموثقة). لا يوجد أي متبرع وهمي.
@@ -37,6 +37,11 @@ export async function ensureSeed(fs: Firestore) {
     BLOOD_TYPES.forEach((code, i) => {
       if (!haveTypes.has(code)) batch.set(fs.collection(C.bloodTypes).doc(code), { code, note: '', order: i, active: true });
     });
+  }
+  // الإصدار 3: القضارف تجاور نهر النيل (الإضافة فقط، دون مسح تعديلات الإدارة)
+  if (version < 3) {
+    batch.set(fs.collection(C.states).doc('GD'), { neighbors: FieldValue.arrayUnion('NR') }, { merge: true });
+    batch.set(fs.collection(C.states).doc('NR'), { neighbors: FieldValue.arrayUnion('GD') }, { merge: true });
   }
   batch.set(marker, { version: SEED_VERSION, at: now });
   await batch.commit();

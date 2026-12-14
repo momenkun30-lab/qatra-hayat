@@ -16,6 +16,10 @@ export type DonorFormValues = {
   stateCode: string;
   city: string;
   sex: '' | 'male' | 'female';
+  /** العمر كنص في الحقل */
+  age: string;
+  /** null = لم يُجب بعد */
+  hasChronicDisease: boolean | null;
   showPhone: boolean;
   showOnLeaderboard?: boolean;
   locationConsent?: boolean;
@@ -46,6 +50,13 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
     if (v.fullName.trim().length < 3) e.fullName = 'اكتب اسمك الكامل';
     if (!v.bloodType) e.bloodType = 'اختر فصيلة الدم';
     if (!v.sex) e.sex = 'اختر الجنس';
+    const age = Number(v.age);
+    if (!v.age.trim()) e.age = 'اكتب عمرك';
+    else if (!Number.isInteger(age)) e.age = 'اكتب عمرك بالسنوات';
+    else if (age < 18) e.age = 'يجب أن يكون عمر المتبرع 18 سنة على الأقل';
+    else if (age > 65) e.age = 'يجب ألا يزيد عمر المتبرع على 65 سنة';
+    if (v.hasChronicDisease === null) e.hasChronicDisease = 'أجب عن هذا السؤال';
+    else if (v.hasChronicDisease) e.hasChronicDisease = 'لسلامتك وسلامة المريض لا يمكن التسجيل مع وجود مرض مزمن';
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -65,12 +76,12 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
       const res = await fetch('/api/donor', {
         method: mode === 'create' ? 'POST' : 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(v),
+        body: JSON.stringify({ ...v, age: Number(v.age), hasChronicDisease: v.hasChronicDisease }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
         setErrors({ ...(json.fields ?? {}), _: json.error ?? 'تعذّر الحفظ' });
-        if (json.fields && ['fullName', 'bloodType', 'sex'].some((k) => k in json.fields)) setStep(1);
+        if (json.fields && ['fullName', 'bloodType', 'sex', 'age', 'hasChronicDisease'].some((k) => k in json.fields)) setStep(1);
         return;
       }
       // تحديث الموقع التلقائي: يُطلب إذن المتصفح فقط بعد موافقة المتبرع
@@ -147,6 +158,53 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
             </div>
             <p className="hint">نستخدمه فقط لحساب فترة الراحة بين التبرعات، ولا يظهر لأحد.</p>
             {errors.sex && <p className="error-text">{errors.sex}</p>}
+          </fieldset>
+
+          <div>
+            <label htmlFor="age" className="label">العمر</label>
+            <input
+              id="age"
+              type="number"
+              inputMode="numeric"
+              min={18}
+              max={65}
+              value={v.age}
+              onChange={(e) => set('age', e.target.value.replace(/[^\d]/g, '').slice(0, 2))}
+              placeholder="بالسنوات"
+              className="field"
+            />
+            <p className="hint">التبرع بالدم متاح من عمر 18 إلى 65 سنة. لا يظهر عمرك لأحد.</p>
+            {errors.age && <p className="error-text">{errors.age}</p>}
+          </div>
+
+          <fieldset>
+            <legend className="label">هل تعاني من أي أمراض مزمنة؟</legend>
+            <div className="grid grid-cols-2 gap-2.5">
+              {([[false, 'لا'], [true, 'نعم']] as const).map(([val, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => set('hasChronicDisease', val)}
+                  aria-pressed={v.hasChronicDisease === val}
+                  className={`h-12 rounded-2xl border text-[16px] font-semibold transition-all duration-200 ${
+                    v.hasChronicDisease === val ? 'border-brand bg-brand-blush text-brand-deep' : 'border-line bg-white hover:border-ink/20'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {v.hasChronicDisease === true ? (
+              <div role="alert" className="mt-3 rounded-2xl border border-wait/30 bg-wait-soft p-4 text-[15px] leading-7 text-ink">
+                <p className="font-semibold">نشكر نيّتك الطيبة 🤍</p>
+                <p className="mt-1">
+                  لسلامتك وسلامة المريض، تشترط المنصة ألا يكون لدى المتبرع مرض مزمن، لذلك لا يمكن إكمال التسجيل. يمكنك استشارة طبيبك أو بنك الدم مباشرة، ونرجو أن تشاركنا الأجر بنشر المنصة.
+                </p>
+              </div>
+            ) : (
+              <p className="hint">مثل السكري أو أمراض القلب أو الكلى أو الضغط. إجابتك لا تظهر لأحد.</p>
+            )}
+            {errors.hasChronicDisease && v.hasChronicDisease !== true && <p className="error-text">{errors.hasChronicDisease}</p>}
           </fieldset>
         </div>
       )}
@@ -226,7 +284,7 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
               {errors.stateCode && <p className="error-text">{errors.stateCode}</p>}
             </div>
             <div>
-              <label htmlFor="city" className="label">المحلية</label>
+              <label htmlFor="city" className="label">المدينة / المحلية</label>
               <select
                 id="city"
                 value={localitiesOf(v.stateCode).includes(v.city) ? v.city : ''}
@@ -234,7 +292,7 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
                 disabled={!v.stateCode}
                 className="field disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <option value="" disabled>{v.stateCode ? 'اختر محليتك' : 'اختر الولاية أولاً'}</option>
+                <option value="" disabled>{v.stateCode ? 'اختر مدينتك / محليتك' : 'اختر الولاية أولاً'}</option>
                 {localitiesOf(v.stateCode).map((a) => (
                   <option key={a} value={a}>{a}</option>
                 ))}
@@ -296,7 +354,7 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
             رجوع
           </button>
         )}
-        <button type="submit" disabled={busy} className="btn-primary flex-1 min-h-[56px] text-[17px]">
+        <button type="submit" disabled={busy || v.hasChronicDisease === true} className="btn-primary flex-1 min-h-[56px] text-[17px] disabled:cursor-not-allowed disabled:opacity-50">
           {busy && <Loader2 size={18} className="animate-spin" aria-hidden />}
           {twoSteps && step === 1 ? 'التالي' : mode === 'create' ? 'انضم كمتبرع' : 'حفظ التعديلات'}
           {twoSteps && step === 1 && <ArrowLeft size={18} aria-hidden />}

@@ -37,7 +37,16 @@ export const donorSchema = z.object({
     .max(120, 'البريد طويل جداً')
     .email('اكتب بريداً إلكترونياً صحيحاً'),
   stateCode: z.string().regex(/^[A-Z]{2}$/, 'اختر الولاية'),
-  city: z.string({ required_error: 'اختر المحلية' }).trim().min(1, 'اختر المحلية'),
+  city: z.string({ required_error: 'اختر المدينة / المحلية' }).trim().min(1, 'اختر المدينة / المحلية'),
+  age: z.coerce
+    .number({ required_error: 'اكتب عمرك', invalid_type_error: 'اكتب عمرك بالأرقام' })
+    .int('اكتب عمرك بالسنوات')
+    .min(18, 'يجب أن يكون عمر المتبرع 18 سنة على الأقل')
+    .max(65, 'يجب ألا يزيد عمر المتبرع على 65 سنة'),
+  // بحسب سياسة المنصة: لا يُقبل تسجيل من يعاني من مرض مزمن (لا تُرسل أي تفاصيل صحية)
+  hasChronicDisease: z.literal(false, {
+    errorMap: () => ({ message: 'لسلامتك وسلامة المريض لا يمكن التسجيل مع وجود مرض مزمن' }),
+  }),
   sex: z.enum(['male', 'female'], { errorMap: () => ({ message: 'اختر الجنس' }) }),
   showPhone: z.literal(true, { errorMap: () => ({ message: 'الموافقة مطلوبة ليظهر رقمك للباحثين' }) }),
   showOnLeaderboard: z.boolean().optional().default(false),
@@ -45,7 +54,7 @@ export const donorSchema = z.object({
 }).superRefine((v, ctx) => {
   // المحلية يجب أن تكون من محليات الولاية المختارة (القائمة المعتمدة)
   if (v.stateCode && v.city && !isLocalityOf(v.stateCode, v.city)) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['city'], message: 'اختر المحلية من القائمة' });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['city'], message: 'اختر المدينة / المحلية من القائمة' });
   }
   if (v.phone && v.phone2 && v.phone === v.phone2) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['phone2'], message: 'اكتب رقماً مختلفاً عن الرقم الأول' });
@@ -119,12 +128,17 @@ const mapsUrl = z
 export const requestSchema = z.object({
   bloodType: z.enum(BLOOD_TYPES, { errorMap: () => ({ message: 'اختر فصيلة الدم المطلوبة' }) }),
   stateCode: z.string().regex(/^[A-Z]{2}$/, 'اختر الولاية'),
+  city: z.string({ required_error: 'اختر المدينة / المحلية' }).trim().min(1, 'اختر المدينة / المحلية'),
   units: z.coerce.number({ invalid_type_error: 'اكتب عدد الوحدات' }).int('عدد صحيح فقط').min(1, 'وحدة واحدة على الأقل').max(10, '10 وحدات كحد أقصى'),
   facility: text(3, 120, 'اسم المستشفى أو بنك الدم'),
   facilityAddress: z.string().trim().max(200, 'العنوان طويل جداً').refine((v) => !/[<>]/.test(v), 'العنوان يحتوي على رموز غير مسموحة').optional().default(''),
   mapsUrl,
   note: z.string().trim().max(300, 'الملاحظة طويلة جداً').refine((v) => !/[<>]/.test(v), 'الملاحظة تحتوي على رموز غير مسموحة').optional().default(''),
   urgency: z.enum(['urgent', 'normal']).default('urgent'),
+}).superRefine((v, ctx) => {
+  if (v.stateCode && v.city && !isLocalityOf(v.stateCode, v.city)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['city'], message: 'اختر المدينة / المحلية من القائمة' });
+  }
 });
 export type RequestInput = z.infer<typeof requestSchema>;
 

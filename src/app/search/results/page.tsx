@@ -13,8 +13,10 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'نتائج البحث', robots: { index: false } };
 
 const RING_STEPS = ['ولايتك', 'المجاورة', 'الأبعد', 'كل السودان'];
+/** مع المدينة: مدينتك ← كامل الولاية ← المجاورة ← الأبعد ← كل السودان */
+const AREA_STEPS = ['مدينتك', 'كامل الولاية', 'المجاورة', 'الأبعد', 'كل السودان'];
 
-type SP = Promise<{ state?: string; type?: string; ring?: string; lat?: string; lng?: string; area?: string }>;
+type SP = Promise<{ state?: string; type?: string; ring?: string; lat?: string; lng?: string; area?: string; wide?: string }>;
 
 export default async function ResultsPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
@@ -27,14 +29,30 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
   const near = sp.lat && sp.lng ? validGeo(sp.lat, sp.lng) : null;
   // المحلية تُقبل فقط إن كانت من محليات الولاية المختارة
   const area = sp.area && isLocalityOf(origin, sp.area) ? sp.area : '';
-  const { donors, available } = await searchDonors({ states, origin, bloodType: type, ring, near, area });
+  // البحث التدريجي: المستوى الأول المدينة نفسها، ثم كامل الولاية، ثم الولايات المجاورة فالأبعد
+  const cityOnly = Boolean(area) && ring === 1 && sp.wide !== '1';
+  const { donors, available } = await searchDonors({ states, origin, bloodType: type, ring, near, area, onlyArea: cityOnly });
   const stateLabel = stateName(states, origin);
   const originName = area ? `${stateLabel} — ${area}` : stateLabel;
 
+  const steps = area ? AREA_STEPS : RING_STEPS;
+  const level = area ? (cityOnly ? 1 : ring + 1) : ring; // 1..steps.length
+  const atEnd = level >= steps.length;
   const rings = computeRings(states, origin);
-  const nextRing = ring + 1;
-  const nextStates = [...rings.entries()].filter(([, r]) => r === nextRing).map(([c]) => stateName(states, c));
-  const expandHref = `/search/results?state=${origin}&type=${encodeURIComponent(type)}&ring=${nextRing}${area ? `&area=${encodeURIComponent(area)}` : ''}${near ? `&lat=${near.lat}&lng=${near.lng}` : ''}`;
+  const nextRing = cityOnly ? 1 : ring + 1;
+  const nextStates = cityOnly
+    ? [stateLabel]
+    : [...rings.entries()].filter(([, r]) => r === nextRing).map(([c]) => stateName(states, c));
+  const base = `/search/results?state=${origin}&type=${encodeURIComponent(type)}${area ? `&area=${encodeURIComponent(area)}` : ''}${near ? `&lat=${near.lat}&lng=${near.lng}` : ''}`;
+  const expandHref = `${base}&ring=${nextRing}&wide=1`;
+  const expandLabel = cityOnly
+    ? 'توسيع البحث ليشمل كامل الولاية'
+    : nextRing === 2
+      ? 'توسيع البحث ليشمل الولايات المجاورة'
+      : nextRing === MAX_RING
+        ? 'توسيع البحث ليشمل كل ولايات السودان'
+        : 'توسيع البحث ليشمل الولايات الأبعد';
+  const scopeText = cityOnly ? area : nextRing === 1 ? stateLabel : 'هذا النطاق';
   const availableDonors = donors.filter((d) => d.status === 'available');
   const restingDonors = donors.filter((d) => d.status !== 'available');
 
@@ -60,13 +78,13 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
         </header>
 
         {/* مؤشر نطاق البحث */}
-        <ol className="mt-6 grid grid-cols-4 gap-1.5" aria-label="نطاق البحث">
-          {RING_STEPS.map((label, i) => {
-            const active = i + 1 <= ring;
+        <ol className={`mt-6 grid gap-1.5 ${steps.length === 5 ? 'grid-cols-5' : 'grid-cols-4'}`} aria-label="نطاق البحث">
+          {steps.map((label, i) => {
+            const active = i + 1 <= level;
             return (
               <li key={label} className="text-center">
                 <span className={`block h-1.5 rounded-full ${active ? 'bg-brand' : 'bg-line'}`} />
-                <span className={`mt-1.5 block text-[12px] ${i + 1 === ring ? 'font-bold text-ink' : 'text-ink-soft'}`}>{label}</span>
+                <span className={`mt-1.5 block text-[12px] ${i + 1 === level ? 'font-bold text-ink' : 'text-ink-soft'}`}>{label}</span>
               </li>
             );
           })}
@@ -76,7 +94,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
           <section className="mt-6 grid gap-3" aria-label="متبرعون متاحون">
             {availableDonors.map((d, i) => (
               <div key={d.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}>
-                <DonorCard donor={d} neededIn={originName} />
+                <DonorCard donor={d} neededIn={stateLabel} city={area || undefined} />
               </div>
             ))}
           </section>
@@ -86,30 +104,32 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
               <MapPinned size={26} aria-hidden />
             </span>
             <h2 className="mt-4 text-[20px] font-bold">
-              {ring < MAX_RING ? 'لنوسّع الدائرة معاً' : 'لا يوجد متبرع متاح بهذه الفصيلة الآن'}
+              {!atEnd ? 'لنوسّع الدائرة معاً' : 'لا يوجد متبرع متاح بهذه الفصيلة الآن'}
             </h2>
             <p className="mx-auto mt-2 max-w-md text-[15px] leading-7 text-ink-soft">
-              {ring < MAX_RING
-                ? `لا يوجد متبرع متاح بفصيلة ${type} في هذا النطاق حالياً. يمكنك البحث في ${nextStates.length} ${nextRing === MAX_RING ? 'ولاية إضافية في كل السودان' : 'ولايات قريبة'}.`
+              {!atEnd
+                ? cityOnly
+                  ? `لا يوجد متبرع متاح بفصيلة ${type} في ${scopeText} حالياً. وسّع البحث ليشمل بقية مدن ومحليات ولاية ${stateLabel}.`
+                  : `لا يوجد متبرع متاح بفصيلة ${type} في ${scopeText} حالياً. يمكنك البحث في ${nextStates.length} ${nextRing === MAX_RING ? 'ولاية إضافية في كل السودان' : 'ولايات قريبة'}.`
                 : 'تواصل مع أقرب بنك دم أو مستشفى، فلديهم مخزون وطرق تواصل مع متبرعين آخرين. وشارك رابط المنصة ليسجّل مزيد من المتبرعين.'}
             </p>
-            {ring < MAX_RING && nextStates.length > 0 && (
+            {!atEnd && nextStates.length > 0 && (
               <>
-                <p className="mx-auto mt-3 max-w-md text-[13px] leading-6 text-ink-soft">{nextStates.join('، ')}</p>
+                {!cityOnly && <p className="mx-auto mt-3 max-w-md text-[13px] leading-6 text-ink-soft">{nextStates.join('، ')}</p>}
                 <Link href={expandHref} className="btn-primary mt-5">
                   <Expand size={18} aria-hidden />
-                  {nextRing === MAX_RING ? 'ابحث في كل ولايات السودان' : nextRing === 2 ? 'ابحث في الولايات المجاورة' : 'ابحث في الولايات الأبعد'}
+                  {expandLabel}
                 </Link>
               </>
             )}
           </section>
         )}
 
-        {availableDonors.length > 0 && ring < MAX_RING && nextStates.length > 0 && (
+        {availableDonors.length > 0 && !atEnd && nextStates.length > 0 && (
           <div className="mt-5 text-center">
             <Link href={expandHref} className="btn-ghost text-[15px]">
               <Expand size={16} aria-hidden />
-              عرض متبرعين من {nextRing === MAX_RING ? 'كل السودان' : nextRing === 2 ? 'الولايات المجاورة' : 'الولايات الأبعد'} أيضاً
+              {expandLabel}
             </Link>
           </div>
         )}
@@ -121,7 +141,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
             </summary>
             <div className="mt-4 grid gap-3">
               {restingDonors.map((d) => (
-                <DonorCard key={d.id} donor={d} neededIn={originName} />
+                <DonorCard key={d.id} donor={d} neededIn={stateLabel} city={area || undefined} />
               ))}
             </div>
           </details>

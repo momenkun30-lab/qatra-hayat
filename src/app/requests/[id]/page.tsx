@@ -32,7 +32,7 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
   // قبل الموافقة (أو عند الرفض) لا يرى الطلب إلا صاحبه والإدارة
   if ((r.status === 'pending' || r.status === 'rejected') && !isOwner && !isAdmin) notFound();
 
-  const place = stateName(states, r.stateCode);
+  const place = r.city ? `${stateName(states, r.stateCode)} — ${r.city}` : stateName(states, r.stateCode);
   const open = isOpen(r);
   const status = r.status === 'open' && !open ? 'expired' : r.status;
   const donor = user && !isOwner ? fromSnap<DonorDoc>(await fs.collection(C.donors).doc(user._id).get()) : null;
@@ -66,7 +66,7 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
           </header>
           <dl className="grid gap-3 p-5 text-[16px]">
             <Row icon={<Hospital size={18} aria-hidden />} label="المكان">{r.facility}{r.facilityAddress ? ` — ${r.facilityAddress}` : ''}</Row>
-            <Row icon={<MapPin size={18} aria-hidden />} label="الولاية">{place}</Row>
+            <Row icon={<MapPin size={18} aria-hidden />} label="الولاية / المدينة">{place}</Row>
             <Row icon={<Clock size={18} aria-hidden />} label="نُشر">
               {timeAgo(r.createdAt)}
               {open && r.expiresAt ? ` · مفتوح حتى ${formatDate(r.expiresAt)}` : ''}

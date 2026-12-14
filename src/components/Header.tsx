@@ -6,6 +6,7 @@ import NavMenu, { type NavItem } from './NavMenu';
 const NAV: NavItem[] = [
   { href: '/search', label: 'ابحث عن متبرع' },
   { href: '/requests', label: 'طلبات الدم' },
+  { href: '/blood-banks', label: 'بنوك الدم' },
   { href: '/guidelines', label: 'الإرشادات الطبية' },
   { href: '/about', label: 'عن المنصة' },
   { href: '/contact', label: 'تواصل معنا' },
