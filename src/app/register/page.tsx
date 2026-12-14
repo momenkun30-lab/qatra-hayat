@@ -29,7 +29,7 @@ export default async function RegisterPage() {
               mode="create"
               states={states}
               bloodTypes={bloodTypes}
-              initial={{ fullName: user.name ?? '', bloodType: '', phone: '', phone2: '', email: user.email ?? '', stateCode: '', city: '', sex: '', showPhone: false, showOnLeaderboard: false, locationConsent: false }}
+              initial={{ fullName: user.name ?? '', bloodType: '', phone: '', phone2: '', email: user.email ?? '', stateCode: '', city: '', sex: '', age: '', hasChronicDisease: null, showPhone: false, showOnLeaderboard: false, locationConsent: false }}
             />
           </div>
         </div>

@@ -5,6 +5,7 @@ import { Info, Loader2, LocateFixed, MapPin, Search, ShieldCheck } from 'lucide-
 import type { StateOption } from '@/lib/data';
 import { normalizeSudanPhone } from '@/lib/phone';
 import { loadSeeker, localPhone, saveSeeker } from '@/lib/seeker';
+import { localitiesOf, orderStates } from '@/lib/localities';
 
 type Props = {
   states: StateOption[];
@@ -17,7 +18,7 @@ const REASONS = ['عملية جراحية', 'ولادة', 'حادث ونزيف',
 
 /**
  * البحث عن متبرع: قبل البحث يكتب الباحث تفاصيل الحالة بالترتيب
- * (الفصيلة · الولاية · المستشفى · موقع بنك الدم · اسم المريض رباعياً · السبب · الكمية · رقم ١ · رقم ٢)
+ * (الفصيلة · الولاية · المحلية · المستشفى · موقع بنك الدم · اسم المريض رباعياً · السبب · الكمية · رقم ١ · رقم ٢)
  * لتُجهَّز منها رسالة جميلة كاملة للمتبرع. التفاصيل تبقى في هذا الجهاز فقط؛
  * إلى المنصة تُرسل الولاية والفصيلة (وموقع المريض التقريبي إن شاركه) فقط.
  */
@@ -27,9 +28,18 @@ export default function SearchForm({ states, bloodTypes, defaultState, defaultTy
   const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
   const [geoState, setGeoState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const form = useRef<HTMLFormElement>(null);
+  // الولاية ثم محلياتها فقط (قائمة متتالية)
+  const [st, setSt] = useState(defaultState ?? '');
+  const [area, setArea] = useState('');
+  const areas = localitiesOf(st);
+  const ordered = orderStates(states);
 
   useEffect(() => {
     const d = loadSeeker();
+    if (d?.stateCode && !defaultState) {
+      setSt(d.stateCode);
+      if (d.area && localitiesOf(d.stateCode).includes(d.area)) setArea(d.area);
+    }
     if (d) setF({ hospital: d.hospital, bankLocation: d.bankLocation, patientName: d.patientName, reason: d.reason, units: String(d.units), phone1: localPhone(d.phone1), phone2: localPhone(d.phone2) });
   }, []);
 
@@ -57,6 +67,8 @@ export default function SearchForm({ states, bloodTypes, defaultState, defaultTy
     const p1 = normalizeSudanPhone(f.phone1);
     const p2 = normalizeSudanPhone(f.phone2);
     const units = Number(f.units);
+    if (!st) errs.state = 'اختر الولاية';
+    else if (!area) errs.area = 'اختر المحلية';
     if (f.hospital.trim().length < 3) errs.hospital = 'اكتب اسم المستشفى';
     if (f.bankLocation.trim().length < 3) errs.bankLocation = 'اكتب موقع بنك الدم أو الصق رابطه';
     if (f.patientName.trim().split(/\s+/).filter(Boolean).length < 4) errs.patientName = 'اكتب اسم المريض رباعياً';
@@ -74,7 +86,7 @@ export default function SearchForm({ states, bloodTypes, defaultState, defaultTy
       if (first) document.getElementById(first)?.focus();
       return;
     }
-    saveSeeker({ phone1: p1!, phone2: p2!, hospital: f.hospital.trim(), bankLocation: f.bankLocation.trim(), reason: f.reason.trim(), units, patientName: f.patientName.trim().replace(/\s+/g, ' ') });
+    saveSeeker({ phone1: p1!, phone2: p2!, hospital: f.hospital.trim(), bankLocation: f.bankLocation.trim(), reason: f.reason.trim(), units, patientName: f.patientName.trim().replace(/\s+/g, ' '), stateCode: st, area });
   }
 
   const err = (k: string) => errors[k] && <p className="error-text">{errors[k]}</p>;
@@ -97,12 +109,46 @@ export default function SearchForm({ states, bloodTypes, defaultState, defaultTy
 
       <div>
         <label htmlFor="state" className="label">الولاية</label>
-        <select id="state" name="state" required defaultValue={defaultState ?? ''} className="field">
+        <select
+          id="state"
+          name="state"
+          required
+          value={st}
+          onChange={(e) => {
+            setSt(e.target.value);
+            setArea('');
+            setErrors((x) => ({ ...x, state: '', area: '' }));
+          }}
+          className="field"
+        >
           <option value="" disabled>اختر الولاية</option>
-          {states.map((s) => (
+          {ordered.map((s) => (
             <option key={s.code} value={s.code}>{s.nameAr}</option>
           ))}
         </select>
+        {err('state')}
+      </div>
+
+      <div>
+        <label htmlFor="area" className="label">المحلية</label>
+        <select
+          id="area"
+          name="area"
+          required
+          disabled={!st}
+          value={area}
+          onChange={(e) => {
+            setArea(e.target.value);
+            setErrors((x) => ({ ...x, area: '' }));
+          }}
+          className="field disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <option value="" disabled>{st ? 'اختر المحلية' : 'اختر الولاية أولاً'}</option>
+          {areas.map((a) => (
+            <option key={a} value={a}>{a}</option>
+          ))}
+        </select>
+        {err('area')}
       </div>
 
       <div>

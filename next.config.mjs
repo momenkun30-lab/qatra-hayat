@@ -8,7 +8,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://challenges.cloudflare.com https://apis.google.com https://www.gstatic.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://lh3.googleusercontent.com",
+  "img-src 'self' data: blob: https://lh3.googleusercontent.com https://tile.openstreetmap.org",
   "font-src 'self' data:",
   `connect-src 'self' https://challenges.cloudflare.com ${FIREBASE_API}`,
   `frame-src https://challenges.cloudflare.com ${FIREBASE_AUTH}`,

@@ -3,14 +3,15 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Send } from 'lucide-react';
+import { localitiesOf, orderStates } from '@/lib/localities';
 
 type StateOpt = { code: string; nameAr: string };
-type Values = { bloodType: string; stateCode: string; units: string; facility: string; facilityAddress: string; mapsUrl: string; note: string; urgency: 'urgent' | 'normal' };
+type Values = { bloodType: string; stateCode: string; city: string; units: string; facility: string; facilityAddress: string; mapsUrl: string; note: string; urgency: 'urgent' | 'normal' };
 
 /** نموذج طلب دم: يُرسل للمراجعة، والإشعارات تخرج بعد موافقة الإدارة */
 export default function RequestForm({ states, bloodTypes }: { states: StateOpt[]; bloodTypes: readonly string[] }) {
   const router = useRouter();
-  const [v, setV] = useState<Values>({ bloodType: '', stateCode: '', units: '1', facility: '', facilityAddress: '', mapsUrl: '', note: '', urgency: 'urgent' });
+  const [v, setV] = useState<Values>({ bloodType: '', stateCode: '', city: '', units: '1', facility: '', facilityAddress: '', mapsUrl: '', note: '', urgency: 'urgent' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -64,13 +65,37 @@ export default function RequestForm({ states, bloodTypes }: { states: StateOpt[]
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="stateCode" className="label">الولاية</label>
-          <select id="stateCode" value={v.stateCode} onChange={(e) => set('stateCode', e.target.value)} className="field">
+          <select
+            id="stateCode"
+            value={v.stateCode}
+            onChange={(e) => {
+              set('stateCode', e.target.value);
+              set('city', '');
+            }}
+            className="field"
+          >
             <option value="">اختر الولاية</option>
-            {states.map((s) => (
+            {orderStates(states).map((s) => (
               <option key={s.code} value={s.code}>{s.nameAr}</option>
             ))}
           </select>
           {errors.stateCode && <p className="error-text">{errors.stateCode}</p>}
+        </div>
+        <div>
+          <label htmlFor="city" className="label">المدينة / المحلية</label>
+          <select
+            id="city"
+            value={v.city}
+            onChange={(e) => set('city', e.target.value)}
+            disabled={!v.stateCode}
+            className="field disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <option value="">{v.stateCode ? 'اختر المدينة / المحلية' : 'اختر الولاية أولاً'}</option>
+            {localitiesOf(v.stateCode).map((a) => (
+              <option key={a} value={a}>{a}</option>
+            ))}
+          </select>
+          {errors.city && <p className="error-text">{errors.city}</p>}
         </div>
         <div>
           <label htmlFor="units" className="label">عدد الوحدات</label>

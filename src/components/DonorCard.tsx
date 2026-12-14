@@ -6,7 +6,7 @@ import ReportButton from './ReportButton';
 
 const RING_LABEL = ['', '', 'ولاية مجاورة', 'ولاية أبعد', 'ولاية بعيدة'];
 
-export default function DonorCard({ donor, neededIn }: { donor: PublicDonor; neededIn: string }) {
+export default function DonorCard({ donor, neededIn, city }: { donor: PublicDonor; neededIn: string; city?: string }) {
   const available = donor.status === 'available';
   return (
     <article className="card p-5 transition-shadow duration-200 hover:shadow-md">
@@ -45,7 +45,7 @@ export default function DonorCard({ donor, neededIn }: { donor: PublicDonor; nee
 
       {available ? (
         <div className="mt-4">
-          <RevealPhone donorId={donor.id} bloodType={donor.bloodType} neededIn={neededIn} />
+          <RevealPhone donorId={donor.id} bloodType={donor.bloodType} neededIn={neededIn} city={city} />
         </div>
       ) : (
         <p className="mt-4 rounded-xl bg-mist px-4 py-3 text-[14px] leading-6 text-ink-soft">

@@ -9,10 +9,10 @@ export type StateSeed = { code: string; nameAr: string; nameEn: string; neighbor
 export const SUDAN_STATES: StateSeed[] = [
   { code: 'KH', nameAr: 'الخرطوم', nameEn: 'Khartoum', neighbors: ['GZ', 'NR', 'NW', 'KN', 'NO', 'KA'] },
   { code: 'GZ', nameAr: 'الجزيرة', nameEn: 'Gezira', neighbors: ['KH', 'NW', 'SI', 'GD', 'KA'] },
-  { code: 'GD', nameAr: 'القضارف', nameEn: 'Gedaref', neighbors: ['KA', 'GZ', 'SI'] },
+  { code: 'GD', nameAr: 'القضارف', nameEn: 'Gedaref', neighbors: ['KA', 'GZ', 'SI', 'NR'] },
   { code: 'KA', nameAr: 'كسلا', nameEn: 'Kassala', neighbors: ['RS', 'NR', 'KH', 'GZ', 'GD'] },
   { code: 'RS', nameAr: 'البحر الأحمر', nameEn: 'Red Sea', neighbors: ['NR', 'KA'] },
-  { code: 'NR', nameAr: 'نهر النيل', nameEn: 'River Nile', neighbors: ['NO', 'KH', 'KA', 'RS'] },
+  { code: 'NR', nameAr: 'نهر النيل', nameEn: 'River Nile', neighbors: ['NO', 'KH', 'KA', 'RS', 'GD'] },
   { code: 'NO', nameAr: 'الشمالية', nameEn: 'Northern', neighbors: ['NR', 'KH', 'KN', 'DN'] },
   { code: 'NW', nameAr: 'النيل الأبيض', nameEn: 'White Nile', neighbors: ['KH', 'GZ', 'SI', 'KN', 'KS'] },
   { code: 'NB', nameAr: 'النيل الأزرق', nameEn: 'Blue Nile', neighbors: ['SI'] },

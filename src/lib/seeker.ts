@@ -13,6 +13,9 @@ export type SeekerDetails = {
   reason: string;
   units: number;
   patientName: string;
+  /** آخر ولاية ومحلية اختارهما الباحث (لإعادة تعبئة النموذج فقط) */
+  stateCode?: string;
+  area?: string;
 };
 
 export const SEEKER_KEY = 'qh_seeker_details';
@@ -46,12 +49,14 @@ export function localPhone(e164: string): string {
  * الفصيلة · الولاية · المستشفى · موقع بنك الدم · اسم المريض · السبب · الكمية · رقم ١ · رقم ٢
  * (تنسيق واتساب: *عريض* و_مائل_)
  */
-export function buildDonorMessage(params: { stateName: string; bloodType: string; details: SeekerDetails | null }): string {
-  const { stateName, bloodType, details } = params;
+export function buildDonorMessage(params: { stateName: string; bloodType: string; details: SeekerDetails | null; city?: string }): string {
+  const { stateName, bloodType, details, city } = params;
+  const cityLine = city ? [`🏙️ *المدينة:* ${city}`] : [];
   const fields = details
     ? [
         `🩸 *الفصيلة:* ${bloodType}`,
         `📍 *الولاية:* ${stateName}`,
+        ...cityLine,
         `🏥 *المستشفى:* ${details.hospital}`,
         `📌 *موقع بنك الدم:* ${details.bankLocation}`,
         `👤 *اسم المريض:* ${details.patientName}`,
@@ -60,7 +65,7 @@ export function buildDonorMessage(params: { stateName: string; bloodType: string
         `📞 *رقم ١:* ${localPhone(details.phone1)}`,
         `📞 *رقم ٢:* ${localPhone(details.phone2)}`,
       ]
-    : [`🩸 *الفصيلة:* ${bloodType}`, `📍 *الولاية:* ${stateName}`];
+    : [`🩸 *الفصيلة:* ${bloodType}`, `📍 *الولاية:* ${stateName}`, ...cityLine];
   return [
     'السلام عليكم، آسف على الرسالة دي، أنا لقيت رقمك من منصة *قطرة حياة*، وما كتبت ليك إلا لأن ما عندي غيرك بعد الله.',
     '',

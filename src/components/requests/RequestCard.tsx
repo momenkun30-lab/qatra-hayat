@@ -20,7 +20,7 @@ export default function RequestCard({ r, stateName, showStatus = false }: { r: B
           <span className="truncate">{r.facility}</span>
         </span>
         <span className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-ink-soft">
-          <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden />{stateName}</span>
+          <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden />{r.city ? `${stateName} — ${r.city}` : stateName}</span>
           <span className="inline-flex items-center gap-1"><Clock size={14} aria-hidden />{timeAgo(r.createdAt)}</span>
           {r.status === 'open' && (
             <span className="inline-flex items-center gap-1"><Users size={14} aria-hidden />{r.responders > 0 ? `${r.responders} استجابوا` : 'لا استجابات بعد'}</span>

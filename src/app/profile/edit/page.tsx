@@ -43,6 +43,9 @@ export default async function EditProfilePage() {
               sex: donor.sex as 'male' | 'female',
               showPhone: true,
               showOnLeaderboard: Boolean(donor.showOnLeaderboard),
+              // العمر بعد مرور السنوات منذ آخر حفظ
+              age: donor.age ? String(donor.age + Math.max(0, Math.floor((Date.now() - +new Date(donor.ageAt ?? Date.now())) / (365.25 * 864e5)))) : '',
+              hasChronicDisease: donor.hasChronicDisease === false ? false : null,
               locationConsent: Boolean(donor.locationConsent),
             }}
           />

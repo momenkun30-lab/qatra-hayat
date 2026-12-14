@@ -101,6 +101,9 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
               {donor.phone2 ? <span className="ltr block">{formatPhone(donor.phone2)}</span> : <span className="text-wait">أضف رقماً ثانياً من «تعديل»</span>}
             </Row>
             <Row label="البريد الإلكتروني">{donor.email ? <span className="ltr">{donor.email}</span> : <span className="text-wait">أضف بريدك من «تعديل»</span>}</Row>
+            <Row label="العمر">
+              {donor.age ? `${donor.age + Math.max(0, Math.floor((Date.now() - +new Date(donor.ageAt ?? Date.now())) / (365.25 * 864e5)))} سنة` : <span className="text-wait">أضف عمرك من «تعديل»</span>}
+            </Row>
             <Row label="تحديث الموقع التلقائي">
               {donor.locationConsent ? (donor.geoAt ? `مفعّل · آخر تحديث ${formatDate(donor.geoAt)}` : 'مفعّل · بانتظار إذن الموقع') : 'غير مفعّل'}
             </Row>

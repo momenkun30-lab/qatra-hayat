@@ -48,8 +48,14 @@ export function isOpen(r: BloodRequestDoc, now = new Date()): boolean {
 /** رابط الخرائط: رابط صاحب الطلب إن وُجد، وإلا بحث في خرائط Google باسم المنشأة والولاية */
 export function directionsUrl(r: Pick<BloodRequestDoc, 'mapsUrl' | 'facility' | 'facilityAddress'>, stateName: string): string {
   if (r.mapsUrl) return r.mapsUrl;
-  const q = [r.facility, r.facilityAddress, stateName, 'السودان'].filter(Boolean).join('، ');
+  const q = [r.facility, r.facilityAddress, (r as { city?: string }).city, stateName, 'السودان'].filter(Boolean).join('، ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+}
+
+/** نص النداء القصير (الإشعارات والمشاركة): الفصيلة · الولاية · المدينة · المستشفى */
+export function requestCallText(r: Pick<BloodRequestDoc, 'bloodType' | 'city' | 'facility' | 'units'>, stateName: string): string {
+  const where = r.city ? `في ولاية ${stateName} - مدينة ${r.city}` : `في ولاية ${stateName}`;
+  return `نداء عاجل للتبرع بالدم: مطلوب متبرع بفصيلة ${r.bloodType} ${where}، ${r.facility}. مطلوب ${unitsLabel(r.units)}. للتواصل: افتح الطلب في قطرة حياة.`;
 }
 
 export function subId(endpoint: string): string {
@@ -75,7 +81,7 @@ export async function notifyMatches(fs: Firestore, r: BloodRequestDoc, stateName
   }
   const payload = {
     title: `${r.urgency === 'urgent' ? 'طلب دم عاجل' : 'طلب دم'}: ${r.bloodType}`,
-    body: `${r.facility} — ${stateName}. مطلوب ${unitsLabel(r.units)}. هل تستطيع المساعدة؟`,
+    body: requestCallText(r, stateName),
     url: `/requests/${r._id}`,
     tag: `req-${r._id}`,
   };

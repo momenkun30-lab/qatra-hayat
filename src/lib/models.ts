@@ -65,6 +65,11 @@ export type DonorDoc = {
   showPhone: boolean;
   /** موافقة صريحة على الظهور في لوحة الأكثر تبرعاً (مغلقة افتراضياً) */
   showOnLeaderboard: boolean;
+  /** العمر عند آخر حفظ (18–65) وتاريخه؛ لا يظهر للباحثين */
+  age?: number;
+  ageAt?: Date | null;
+  /** إقرار المتبرع بعدم وجود مرض مزمن (شرط للتسجيل) */
+  hasChronicDisease?: false;
   /** موافقة على تحديث الموقع تلقائياً لترتيب الأقرب للمريض */
   locationConsent?: boolean;
   /** موقع تقريبي (~1 كم) لا يُعرض لأحد */
@@ -116,6 +121,8 @@ export type BloodRequestDoc = {
   requesterName: string;
   bloodType: string;
   stateCode: string;
+  /** المدينة / المحلية (من القائمة المعتمدة) */
+  city?: string;
   units: number;
   facility: string;
   facilityAddress: string;

@@ -37,7 +37,7 @@ const plain = (m: string) => m.replace(/\*([^*\n]+)\*/g, '$1').replace(/(^|\s)_(
 const waLink = (e164: string, message: string) => `https://wa.me/${e164.replace('+', '')}?text=${encodeURIComponent(message)}`;
 
 /** يكشف رقمي المتبرع وبريده (بموافقته) ويجهّز رسالة كاملة من تفاصيل الباحث المحفوظة على جهازه */
-export default function RevealPhone({ donorId, bloodType, neededIn }: { donorId: string; bloodType: string; neededIn: string }) {
+export default function RevealPhone({ donorId, bloodType, neededIn, city }: { donorId: string; bloodType: string; neededIn: string; city?: string }) {
   const [state, setState] = useState<'idle' | 'verifying' | 'loading' | 'done' | 'error'>('idle');
   const [data, setData] = useState<Revealed | null>(null);
   const [error, setError] = useState('');
@@ -60,7 +60,7 @@ export default function RevealPhone({ donorId, bloodType, neededIn }: { donorId:
       setData({
         lines,
         email: String(json.email ?? ''),
-        message: buildDonorMessage({ stateName: neededIn, bloodType, details }),
+        message: buildDonorMessage({ stateName: neededIn, bloodType, details, city }),
         complete: Boolean(details),
       });
       setState('done');

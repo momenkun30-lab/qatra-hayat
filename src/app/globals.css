@@ -2756,3 +2756,161 @@
 @media (prefers-reduced-motion: reduce) {
   .qh-skipframe::before { animation: none; }
 }
+
+/* ══ بنوك الدم: الخريطة التفاعلية والبطاقة والقائمة ══ */
+.qh-map {
+  position: relative;
+  overflow: hidden;
+  height: clamp(500px, 64vh, 680px);
+  border-radius: 24px;
+  background: #e8e4dc;
+  border: 1px solid #e4dccd;
+  box-shadow: 0 24px 50px -34px rgba(0, 0, 0, 0.45);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  direction: ltr;
+}
+.qh-map:active { cursor: grabbing; }
+.qh-map__tiles img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.qh-map__pin {
+  position: absolute;
+  z-index: 2;
+  width: 32px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+.qh-map__pin:hover,
+.qh-map__pin:focus-visible { transform: translate(-50%, -100%) scale(1.12); outline: none; }
+.qh-map__pin.is-on { z-index: 3; transform: translate(-50%, -100%) scale(1.3); }
+.qh-map__pulse {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: rgba(200, 30, 58, 0.35);
+  animation: qh-pin-pulse 1.6s ease-out infinite;
+}
+@keyframes qh-pin-pulse {
+  from { transform: scale(0.6); opacity: 0.9; }
+  to { transform: scale(2.4); opacity: 0; }
+}
+.qh-map__ctrls {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.4);
+}
+.qh-map__ctrls button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #1f1a1c;
+  transition: background 0.2s;
+}
+.qh-map__ctrls button + button { border-top: 1px solid #eee; }
+.qh-map__ctrls button:hover { background: #f6f2ea; }
+.qh-map__attr {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 2px 8px;
+  border-top-left-radius: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+  color: #444;
+}
+.qh-map__attr a { color: inherit; text-decoration: underline; }
+
+.qh-suggest {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 0;
+  top: calc(100% + 6px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 18px;
+  border: 1px solid #ece4d6;
+  background: #fff;
+  box-shadow: 0 24px 40px -22px rgba(0, 0, 0, 0.45);
+}
+.qh-suggest button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  text-align: start;
+  font-size: 15px;
+}
+.qh-suggest button:hover,
+.qh-suggest button:focus-visible { background: #fbf3e4; outline: none; }
+.qh-suggest__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(200, 30, 58, 0.08);
+  color: #c81e3a;
+}
+
+.qh-bankcard {
+  padding: 18px;
+  border-radius: 22px;
+  border: 1.5px solid #ecdcc4;
+  background: linear-gradient(180deg, #fffdf8, #fff);
+  box-shadow: 0 20px 40px -30px rgba(110, 12, 31, 0.45);
+  animation: fade-up 0.35s ease both;
+}
+.qh-bankcard__kicker { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: #8a8285; }
+.qh-bankcard__title { margin: 6px 0 0; font-size: 20px; font-weight: 700; line-height: 1.5; color: #1d1b1c; }
+.qh-bankcard__hospital { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 15px; font-weight: 600; color: #9e1530; }
+.qh-bankcard__desc { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: #fbf6ec; font-size: 15.5px; line-height: 1.95; color: #2a2627; }
+.qh-bankcard__badge { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; padding: 4px 12px; border-radius: 999px; background: rgba(18, 112, 42, 0.1); font-size: 13px; font-weight: 700; color: #12702a; }
+
+.qh-banklist { display: grid; gap: 8px; max-height: 420px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.qh-banklist button {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 16px;
+  border: 1px solid #ece4d6;
+  background: #fff;
+  text-align: start;
+  font-size: 15px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.qh-banklist button:hover { border-color: rgba(200, 30, 58, 0.35); }
+.qh-banklist button.is-on { border-color: #c81e3a; background: rgba(200, 30, 58, 0.05); }
+/* الخريطة بجانب البطاقة والقائمة على الشاشات الواسعة، وتحتها على الجوال */
+.qh-banks-grid { display: grid; gap: 1.25rem; }
+@media (min-width: 1024px) {
+  .qh-banks-grid { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
+  .qh-banks-grid > :last-child { max-height: clamp(500px, 64vh, 680px); overflow-y: auto; padding-inline-end: 2px; }
+  .qh-banks-grid .qh-banklist { max-height: none; overflow: visible; }
+}
