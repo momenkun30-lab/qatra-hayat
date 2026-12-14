@@ -23,5 +23,3 @@ export function cinematicSupport(): { ok: boolean; quality: Quality } {
   return { ok: true, quality: weak ? 'low' : 'high' };
 }
 
-export const CINEMA_SEEN_KEY = 'qh_cinema_seen_v1';
-export const INTRO_SESSION_KEY = 'qh_intro_session';

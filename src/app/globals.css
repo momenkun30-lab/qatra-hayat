@@ -2664,3 +2664,84 @@
   letter-spacing: 0.01em;
   color: #7a4d02;
 }
+
+/* ══ الافتتاحية بين الشريطين الثابتين ══
+   تُعرض في المساحة بين الشريط العلوي وشريط FROM SD GENESIS، فيبقى الشريطان ظاهرين أثناءها.
+   القيم تُقاس بالجافاسكربت (introStage.ts)، والقيم هنا احتياطية فقط. */
+.qh-stage {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--qh-stage-top, 72px);
+  bottom: var(--qh-stage-bottom, 0px);
+  z-index: 35;
+  overflow: hidden;
+}
+
+/* «صدقة جارية» أعلى الافتتاحية: تدرج ذهبي ← فضي ← أخضر يتغير بالتدريج (نفس موجة FROM SD GENESIS) */
+.qh-intro-title {
+  margin: 0;
+  padding: 0.1em 0.15em 0.2em;
+  font-size: clamp(36px, 11vw, 68px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+  animation-duration: 6s;
+}
+.qh-intro-title--dark { filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 22px rgba(226, 163, 31, 0.28)); }
+.qh-intro-title--light { filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.9)) drop-shadow(0 8px 18px rgba(188, 126, 4, 0.22)); }
+
+/* إطار زر التخطي: حافة معدنية دوّارة (ذهبي · فضي · أخضر) وداخل أسود زجاجي */
+.qh-skipframe {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: 0 0 26px -6px rgba(226, 163, 31, 0.5), 0 0 44px -16px rgba(66, 194, 84, 0.45), 0 18px 30px -18px rgba(0, 0, 0, 0.8);
+}
+.qh-skipframe::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 220%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(from 0deg, #fcd350, #e2a31f, #f9f5eb, #b6b1b5, #42c254, #189231, #fcd350);
+  animation: qh-skipframe-spin 6s linear infinite;
+}
+@keyframes qh-skipframe-spin { to { transform: translate(-50%, -50%) rotate(1turn); } }
+.qh-skipframe__inner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(8, 6, 6, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.qh-skipframe__btn {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 22px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.qh-skipframe__btn:hover { background: rgba(255, 255, 255, 0.1); }
+.qh-skipframe__btn:active { transform: scale(0.97); }
+.qh-skipframe__btn:focus-visible { outline: 2px solid #fcd350; outline-offset: 2px; }
+.qh-skipframe__icon { width: 46px; padding-inline: 0; color: rgba(255, 255, 255, 0.85); }
+.qh-skipframe__sep { width: 1px; height: 24px; background: linear-gradient(180deg, transparent, rgba(252, 211, 80, 0.6), transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .qh-skipframe::before { animation: none; }
+}
