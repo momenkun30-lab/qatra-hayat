@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AlertTriangle, CalendarClock, CheckCircle2, EyeOff, Pencil, PartyPopper } from 'lucide-react';
 import QuoteCard from '@/components/QuoteCard';
+import PushToggle from '@/components/requests/PushToggle';
 import { ConfirmReady, DeleteAccount, LogDonation, SignOutButton, VisibilityToggle } from '@/components/ProfileActions';
 import { currentUser } from '@/lib/auth';
 import { getStates, pickQuote, stateName } from '@/lib/data';
@@ -79,6 +80,9 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             {!donor.suspended && <VisibilityToggle visible={donor.visible} />}
           </div>
         </section>
+
+        {/* ── إشعارات طلبات الدم ── */}
+        {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && !donor.suspended && <PushToggle publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY} />}
 
         {/* ── البيانات ───────────────────────────── */}
         <section className="card p-6">

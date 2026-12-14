@@ -6,6 +6,7 @@ import TimePortal from './TimePortal';
 
 const NAV: NavItem[] = [
   { href: '/search', label: 'ابحث عن متبرع' },
+  { href: '/requests', label: 'طلبات الدم' },
   { href: '/guidelines', label: 'الإرشادات الطبية' },
   { href: '/about', label: 'عن المنصة' },
   { href: '/contact', label: 'تواصل معنا' },

@@ -14,6 +14,9 @@ import type { DonationType } from './constants';
  * quotes/{id}            النصوص الملهمة الموثقة
  * auditLogs/{auto}       سجل عمليات الإدارة
  * rateLimits/{ipHash}    حد كشف الأرقام لكل جهاز في الساعة
+ * bloodRequests/{auto}   طلبات الدم (تراجعها الإدارة قبل نشرها وإشعار المتبرعين)
+ * requestResponses/{requestId__donorUid}  استجابة متبرع لطلب (رقمه يظهر لصاحب الطلب بموافقته)
+ * pushSubscriptions/{hash}  اشتراكات إشعارات الهاتف لكل جهاز
  * meta/seed              علامة اكتمال البيانات المرجعية
  */
 export const C = {
@@ -27,6 +30,9 @@ export const C = {
   quotes: 'quotes',
   audit: 'auditLogs',
   rate: 'rateLimits',
+  requests: 'bloodRequests',
+  responses: 'requestResponses',
+  pushSubs: 'pushSubscriptions',
   meta: 'meta',
 } as const;
 
@@ -94,6 +100,41 @@ export type DonationDoc = {
   createdAt: Date;
 };
 export type QuoteDoc = { _id: string; text: string; kind: string; source: string; placements: string[]; active: boolean; createdAt: Date };
+export type RequestStatus = 'pending' | 'open' | 'rejected' | 'fulfilled' | 'cancelled' | 'expired';
+export type BloodRequestDoc = {
+  _id: string;
+  requesterUid: string;
+  requesterName: string;
+  bloodType: string;
+  stateCode: string;
+  units: number;
+  facility: string;
+  facilityAddress: string;
+  mapsUrl: string;
+  note: string;
+  urgency: 'urgent' | 'normal';
+  status: RequestStatus;
+  reviewNote: string;
+  reviewedBy: string;
+  reviewedAt: Date | null;
+  expiresAt: Date | null;
+  closedAt: Date | null;
+  /** عدد الإشعارات التي أُرسلت عند الموافقة */
+  notified: number;
+  /** عدد المتبرعين الذين استجابوا */
+  responders: number;
+  createdAt: Date;
+};
+export type ResponseDoc = {
+  _id: string;
+  requestId: string;
+  donorUid: string;
+  donorName: string;
+  bloodType: string;
+  phone: string;
+  createdAt: Date;
+};
+export type PushSubDoc = { _id: string; uid: string; endpoint: string; p256dh: string; auth: string; createdAt: Date };
 export type AuditDoc = { _id: string; adminEmail: string; action: string; target: string; createdAt: Date };
 
 /** يحوّل طوابع Firestore الزمنية إلى Date بشكل متداخل */

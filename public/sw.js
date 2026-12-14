@@ -1,5 +1,5 @@
 /* قطرة حياة — عامل خدمة بسيط: الشبكة أولاً، والمخزن عند الانقطاع */
-const CACHE = 'qh-v1';
+const CACHE = 'qh-v2';
 const PRECACHE = ['/', '/search', '/guidelines'];
 
 self.addEventListener('install', (event) => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   // لا نخزّن أي شيء خاص أو إداري
-  if (/^\/(api|admin|profile|register|login)/.test(url.pathname)) return;
+  if (/^\/(api|admin|profile|register|login|requests)/.test(url.pathname)) return;
 
   const cacheable =
     req.mode === 'navigate' || url.pathname.startsWith('/_next/static/') || url.pathname.endsWith('.svg');
@@ -36,5 +36,46 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(req).then((hit) => hit || caches.match('/'))),
+  );
+});
+
+/* إشعارات طلبات الدم */
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (e) {
+    data = { title: 'قطرة حياة', body: event.data ? event.data.text() : '' };
+  }
+  const url = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/requests';
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'طلب دم جديد', {
+      body: data.body || '',
+      icon: '/brand/notify-icon.png',
+      badge: '/brand/notify-badge.png',
+      dir: 'rtl',
+      lang: 'ar',
+      tag: data.tag || 'qh-request',
+      renotify: true,
+      requireInteraction: true,
+      vibrate: [180, 80, 180],
+      data: { url },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/requests';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (new URL(c.url).origin === self.location.origin && 'focus' in c) {
+          c.navigate(url);
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
   );
 });

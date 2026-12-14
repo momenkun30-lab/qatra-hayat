@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CalendarCheck, Droplets, Hospital, Network, PhoneCall, Search, ShieldCheck, UserPlus } from 'lucide-react';
+import { BellRing, CalendarCheck, ClipboardPlus, Droplets, HandHeart, Hospital, Network, PhoneCall, Search, ShieldCheck, UserPlus } from 'lucide-react';
 
 /**
  * خريطة «كيف تعمل منصة قطرة حياة؟» — مبنية على الوظائف المنفذة فعلاً في المشروع فقط.
- * (لا تعرض طلبات المستشفيات أو إشعارات المطابقة أو حجز الدور لأنها غير منفذة حالياً.)
+ * (طلبات الدم وإشعارات الهاتف والاستجابة منفذة؛ حجز الدور غير منفذ فلا يظهر.)
  */
 type Actor = 'donor' | 'seeker' | 'platform';
 
@@ -18,6 +18,9 @@ const STEPS: { actor: Actor; title: string; body: string; Icon: typeof UserPlus 
   { actor: 'seeker', Icon: Search, title: 'البحث عن متبرع', body: 'يختار الولاية وفصيلة الدم المطلوبة، بلا حساب وبلا انتظار.' },
   { actor: 'platform', Icon: Network, title: 'المطابقة الجغرافية', body: 'نفس الفصيلة في ولايته أولاً، ثم الولايات المجاورة فالأبعد بقراره، والمتاحون في المقدمة.' },
   { actor: 'seeker', Icon: PhoneCall, title: 'التواصل المباشر', body: 'اتصال أو واتساب؛ الرقم يُكشف بضغطة ومحمي من الإساءة، مع زر للإبلاغ عن بيانات خاطئة.' },
+  { actor: 'seeker', Icon: ClipboardPlus, title: 'طلب دم', body: 'ينشئ طلباً بالفصيلة وعدد الوحدات والمستشفى، وتراجعه الإدارة قبل نشره.' },
+  { actor: 'platform', Icon: BellRing, title: 'إشعار المتبرعين المناسبين', body: 'بعد الموافقة يصل إشعار على الهاتف للمتبرعين المتاحين بنفس الفصيلة في الولاية ممن فعّلوا الإشعارات.' },
+  { actor: 'donor', Icon: HandHeart, title: 'الاستجابة والتوجّه', body: 'يضغط «أستطيع المساعدة» فيظهر رقمه لصاحب الطلب بموافقته، ويرى طريق المستشفى على الخرائط.' },
   { actor: 'donor', Icon: Hospital, title: 'التبرع في منشأة صحية', body: 'يتم التبرع داخل المستشفى أو بنك الدم؛ المنصة وسيلة تواصل وليست بديلاً عنهما.' },
   { actor: 'platform', Icon: CalendarCheck, title: 'تسجيل التبرع وتحديث السجلات', body: 'يسجّل المتبرع تبرعه فيدخل فترة الراحة الطبية تلقائياً، ويُحتسب في اللوحة بعد تأكيده، ثم يُذكَّر ليؤكد جاهزيته من جديد.' },
 ];

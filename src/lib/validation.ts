@@ -79,3 +79,49 @@ export const objectId = docId();
 export const donationReviewSchema = z.object({
   status: z.enum(['confirmed', 'rejected']),
 });
+
+/** رابط خرائط اختياري: https فقط ومن خرائط Google */
+const mapsUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .optional()
+  .default('')
+  .refine((v) => {
+    if (!v) return true;
+    try {
+      const u = new URL(v);
+      return u.protocol === 'https:' && /(^|\.)(google\.[a-z.]+|goo\.gl)$/.test(u.hostname);
+    } catch {
+      return false;
+    }
+  }, 'ضع رابطاً من خرائط Google أو اترك الخانة فارغة');
+
+export const requestSchema = z.object({
+  bloodType: z.enum(BLOOD_TYPES, { errorMap: () => ({ message: 'اختر فصيلة الدم المطلوبة' }) }),
+  stateCode: z.string().regex(/^[A-Z]{2}$/, 'اختر الولاية'),
+  units: z.coerce.number({ invalid_type_error: 'اكتب عدد الوحدات' }).int('عدد صحيح فقط').min(1, 'وحدة واحدة على الأقل').max(10, '10 وحدات كحد أقصى'),
+  facility: text(3, 120, 'اسم المستشفى أو بنك الدم'),
+  facilityAddress: z.string().trim().max(200, 'العنوان طويل جداً').refine((v) => !/[<>]/.test(v), 'العنوان يحتوي على رموز غير مسموحة').optional().default(''),
+  mapsUrl,
+  note: z.string().trim().max(300, 'الملاحظة طويلة جداً').refine((v) => !/[<>]/.test(v), 'الملاحظة تحتوي على رموز غير مسموحة').optional().default(''),
+  urgency: z.enum(['urgent', 'normal']).default('urgent'),
+});
+export type RequestInput = z.infer<typeof requestSchema>;
+
+export const requestReviewSchema = z.object({
+  action: z.enum(['approve', 'reject']),
+  note: z.string().trim().max(300).optional().default(''),
+});
+
+export const requestOwnerSchema = z.object({
+  action: z.enum(['fulfilled', 'cancel']),
+});
+
+export const pushSubSchema = z.object({
+  endpoint: z.string().url().max(1000).refine((v) => v.startsWith('https://'), 'endpoint'),
+  keys: z.object({
+    p256dh: z.string().regex(/^[A-Za-z0-9_-]{20,200}={0,2}$/),
+    auth: z.string().regex(/^[A-Za-z0-9_-]{8,100}={0,2}$/),
+  }),
+});

@@ -2,13 +2,14 @@ import { timingSafeEqual } from 'node:crypto';
 import { json } from '@/lib/api';
 import { SITE_URL } from '@/lib/site';
 import { db } from '@/lib/db';
-import { C, fromSnap, list, type DonorDoc, type UserDoc } from '@/lib/models';
+import { C, fromSnap, list, type BloodRequestDoc, type DonorDoc, type UserDoc } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * يعمل يومياً عبر Vercel Cron: يجد المتبرعين الذين انتهت فترة راحتهم،
- * ويرسل لهم تذكيراً بالبريد (إن كان Resend مفعّلاً) ليؤكدوا جاهزيتهم.
+ * ويرسل لهم تذكيراً بالبريد (إن كان Resend مفعّلاً) ليؤكدوا جاهزيتهم،
+ * ويغلق طلبات الدم التي انتهت مدتها.
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -27,7 +28,13 @@ export async function GET(req: Request) {
     if (user?.email && (await sendAvailableEmail(user.email, d.fullName.split(' ')[0]))) emailed++;
     await fs.collection(C.donors).doc(d._id).update({ availableNotifiedAt: new Date() });
   }
-  return json({ ok: true, due: due.length, emailed });
+  // طلبات الدم التي انتهت مدتها تُغلق تلقائياً
+  const expired = (await list<BloodRequestDoc>(fs.collection(C.requests).where('status', '==', 'open'))).filter(
+    (r) => r.expiresAt && new Date(r.expiresAt).getTime() <= now,
+  );
+  for (const r of expired) await fs.collection(C.requests).doc(r._id).update({ status: 'expired', closedAt: new Date() });
+
+  return json({ ok: true, due: due.length, emailed, expiredRequests: expired.length });
 }
 
 async function sendAvailableEmail(to: string, firstName: string): Promise<boolean> {
