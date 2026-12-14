@@ -21,13 +21,8 @@ const PLANETS: Planet[] = [
   { tone: 'silver', a: 0.6, b: 0.22, d: 9.5, tilt: 52, size: 0.07 },
   { tone: 'sun', a: 0.66, b: 0.12, d: 24, tilt: 12, size: 0.06 },
 ];
-const MINI_PLANETS: Planet[] = [
-  { tone: 'gold', a: 0.62, b: 0.2, d: 9, tilt: -14, size: 0.11, ring: true },
-  { tone: 'emerald', a: 0.54, b: 0.17, d: 6.5, tilt: 18, size: 0.08 },
-];
-
-function PortalArt({ mini = false }: { mini?: boolean }) {
-  const planets = mini ? MINI_PLANETS : PLANETS;
+function PortalArt() {
+  const planets = PLANETS;
   return (
     <span className="qh-portal__stage" aria-hidden>
       <span className="qh-portal__glow" />
@@ -119,11 +114,10 @@ function WarpScene({ onDone }: { onDone: () => void }) {
  * بوابة الزمن: آلة زمن دائرية — شعار SD GENESIS في المركز، حلقات معدنية وعلامات ساعة،
  * دوّامة ضوئية، وكواكب كثيرة بألوان سحرية تدور حولها (تمر أمام البوابة وخلفها).
  * عند الضغط: مشهد سفر عبر الزمن مع الرسالة، ثم ضوء أبيض ناصع وانتقال فعلي إلى موقع الشركة.
- * variant: full = البوابة الكبيرة داخل مشهد المجرة · mini = النسخة المصغرة في الشريط العلوي.
+ * تظهر داخل مشهد المجرة (PortalGalaxy) في نهاية كل صفحة.
  */
-export default function TimePortal({ variant = 'full' }: { variant?: 'full' | 'mini' }) {
+export default function TimePortal() {
   const [warp, setWarp] = useState(false);
-  const mini = variant === 'mini';
 
   const go = useCallback(() => {
     window.location.assign(SD_GENESIS_URL);
@@ -159,10 +153,10 @@ export default function TimePortal({ variant = 'full' }: { variant?: 'full' | 'm
       <a
         href={SD_GENESIS_URL}
         onClick={onClick}
-        className={`qh-portal qh-portal--${variant}`}
+        className="qh-portal"
         aria-label="بوابة السفر إلى المستقبل — الانتقال إلى موقع شركة SD GENESIS"
       >
-        <PortalArt mini={mini} />
+        <PortalArt />
       </a>
       {warp && createPortal(<WarpScene onDone={go} />, document.body)}
     </>

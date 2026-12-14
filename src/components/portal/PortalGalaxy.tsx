@@ -57,7 +57,7 @@ export default function PortalGalaxy() {
         <span aria-hidden className="qh-galaxy__time qh-galaxy__time--1" />
         <span aria-hidden className="qh-galaxy__time qh-galaxy__time--2" />
         <span aria-hidden className="qh-galaxy__time qh-galaxy__time--3" />
-        <TimePortal variant="full" />
+        <TimePortal />
       </div>
       <div className="qh-galaxy__text">
         <h2 id="qh-galaxy-title" className="qh-galaxy__title">بوابة السفر إلى المستقبل</h2>

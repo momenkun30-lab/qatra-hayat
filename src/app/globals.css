@@ -2268,26 +2268,6 @@
   transform: translate(-50%, -50%) rotate(-18deg);
 }
 
-/* النسخة المصغرة في الشريط العلوي: في منتصف المسافة بين زر القائمة والدائرة المركزية */
-.qh-topbar .container-qh { --pad: 20px; --bw: 46px; --orbw: 60px; }
-@media (min-width: 640px) { .qh-topbar .container-qh { --pad: 32px; } }
-@media (max-width: 419px) { .qh-topbar .container-qh { --pad: 14px; --orbw: 56px; } }
-@media (max-width: 359px) { .qh-topbar .container-qh { --pad: 12px; --orbw: 46px; --bw: 42px; } }
-.qh-portal--mini {
-  --s: 40px;
-  position: absolute;
-  top: 50%;
-  left: calc(var(--pad) + var(--bw) + (50% - var(--pad) - var(--bw) - var(--orbw) / 2) / 2);
-  transform: translate(-50%, -50%);
-  z-index: 1;
-}
-@media (max-width: 359px) { .qh-portal--mini { --s: 34px; } }
-.qh-portal--mini .qh-portal__glow { inset: -30%; }
-.qh-portal--mini .qh-portal__ring--metal { inset: 4%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 10px rgba(252, 211, 80, 0.35); }
-.qh-portal--mini .qh-portal__ring--ticks { inset: 13%; }
-.qh-portal--mini .qh-portal__vortex { inset: 17%; filter: none; }
-.qh-portal--mini .qh-portal__core { inset: 27%; box-shadow: 0 0 0 1px rgba(252, 211, 80, 0.6); }
-.qh-portal--mini .qh-portal__planet { box-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .qh-portal__orbit, .qh-portal__ox, .qh-portal__oy, .qh-portal__glow, .qh-portal__ring, .qh-portal__vortex { animation: none; }
@@ -2421,8 +2401,10 @@
   color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
-  background-image: linear-gradient(90deg, #fcd350, #fff6e0 25%, #d8b4fe 50%, #a5f3fc 72%, #6fe08a);
-  filter: drop-shadow(0 2px 10px rgba(181, 123, 255, 0.45));
+  background-image: linear-gradient(90deg, #fcd350, #fff1b8 18%, #f9f5eb 34%, #b6b1b5 50%, #6fe08a 68%, #42c254 82%, #e2a31f);
+  background-size: 200% 100%;
+  animation: sdg-dev-flow 9s linear infinite;
+  filter: drop-shadow(0 2px 10px rgba(252, 211, 80, 0.3));
 }
 .qh-galaxy__hint {
   margin: 10px auto 0;
@@ -2430,8 +2412,11 @@
   font-size: clamp(16px, 4.3vw, 19px);
   font-weight: 600;
   line-height: 1.8;
-  color: #e9e3ff;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(90deg, #fff1b8, #fcd350 22%, #f9f5eb 45%, #d3d1d0 58%, #a7f3b5 78%, #6fe08a);
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.85));
 }
 
 /* ══ مشهد السفر عبر الزمن ══ */
@@ -2519,3 +2504,4 @@
   color: #e9e6e3;
 }
 .qh-warp__skip:focus-visible { outline: 2px solid #fcd350; outline-offset: 3px; }
+.qh-portal-section--page { padding-bottom: 30px; }
