@@ -3,7 +3,7 @@ import { ArrowLeft, Headset, Info, ShieldCheck, Stethoscope } from 'lucide-react
 import Wordmark from './Wordmark';
 import CopyrightSeal from './CopyrightSeal';
 import SdGenesisFuture from './SdGenesisFuture';
-import TimePortal from './TimePortal';
+import PortalGalaxy from './portal/PortalGalaxy';
 import SdgCrownFrame from './SdgCrownFrame';
 
 /** بطاقات القوالب الثلاثة بنفس لون كل قالب: زمردي · ذهبي · فضي */
@@ -74,7 +74,7 @@ export default function Footer() {
 
         {/* بوابة الزمن: بين إطار «حيثما تجد SD» وقالب تطوير الشركة */}
         <div className="container-qh qh-portal-section">
-          <TimePortal variant="full" />
+          <PortalGalaxy />
         </div>
 
         {/* قالب تطوير الشركة (النص كما هو) داخل إطار مزخرف بتاج ودائرة الشعار */}
