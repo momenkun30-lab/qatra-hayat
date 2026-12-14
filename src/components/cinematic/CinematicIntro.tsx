@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronsLeft, Volume2, VolumeX } from 'lucide-react';
 import SdGenesisCredit from '../SdGenesisCredit';
+import SkipFrame from '../SkipFrame';
+import { measureStage } from '../introStage';
 import { createEngine, type Engine } from './engine';
 import { startScore, type Score } from './audio';
 import { CAPTIONS, CREDIT, storyAt, WALL_END } from './timeline';
-import { CINEMA_SEEN_KEY, INTRO_SESSION_KEY, type Quality } from './support';
+import type { Quality } from './support';
 
 const DROP = 'M32 3C32 3 7 33 7 51.5C7 65.6 18.2 77 32 77C45.8 77 57 65.6 57 51.5C57 33 32 3 32 3Z';
 const REVEAL_MS = 1050;
@@ -16,6 +17,8 @@ type Props = { quality: Quality; onDone: () => void; onFail: () => void };
 /**
  * الافتتاحية السينمائية: تكوين خلية دم حمراء من مكوناتها ثم رحلتها داخل الشريان،
  * ثم تنكمش الخلية إلى قطرة الشعار في أعلى الموقع.
+ * تُعرض بين الشريط العلوي والسفلي (‎.qh-stage) فيبقيان ظاهرين، مع «صدقة جارية» في الأعلى
+ * وزر التخطي في إطار في منتصف الأسفل.
  */
 export default function CinematicIntro({ quality, onDone, onFail }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -32,12 +35,6 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
   const finish = useCallback(() => {
     if (finishingRef.current) return;
     finishingRef.current = true;
-    try {
-      window.localStorage.setItem(CINEMA_SEEN_KEY, '1');
-      window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-    } catch {
-      /* التخزين غير متاح */
-    }
     scoreRef.current?.transition();
     scoreRef.current?.stopSoon();
     setCaption(-1);
@@ -60,9 +57,21 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
     engineRef.current = engine;
     const maxDpr = quality === 'high' ? 1.75 : 1;
     let dprScale = 1;
-    const size = () => engine.resize(window.innerWidth, window.innerHeight, Math.min(window.devicePixelRatio || 1, maxDpr) * dprScale);
+    // المشهد بحجم المساحة بين الشريطين (لا الشاشة كاملة)
+    let lastKey = '';
+    const size = () => {
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr) * dprScale;
+      const key = `${w}x${h}@${dpr}`;
+      if (key === lastKey) return; // لا نعيد إنشاء ذاكرة الرسوميات إن لم يتغير الحجم
+      lastKey = key;
+      engine.resize(w, h, dpr);
+    };
     size();
     window.addEventListener('resize', size);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => size()) : null;
+    ro?.observe(canvas);
     const onLost = (e: Event) => {
       e.preventDefault();
       finish();
@@ -129,6 +138,7 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', size);
+      ro?.disconnect();
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('visibilitychange', onVis);
       canvas.removeEventListener('webglcontextlost', onLost);
@@ -141,14 +151,19 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
 
   /* انتقال سينمائي: الشاشة الحمراء تنكمش إلى قطرة الشعار في الترويسة */
   const dropRef = useRef<SVGPathElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const fillRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!reveal) return;
     const vw = window.innerWidth, vh = window.innerHeight;
-    const diag = Math.hypot(vw, vh);
+    // يبدأ الانتقال داخل المساحة بين الشريطين فقط، ثم تطير القطرة الصغيرة إلى شعار الشريط العلوي
+    const stage = measureStage();
+    const sh = Math.max(1, vh - stage.top - stage.bottom);
+    const diag = Math.hypot(vw, sh);
     // مركز جسم القطرة في إحداثيات الشكل (64×80) هو (32, 51.5) ونصف قطره ≈ 25
     const k0 = (diag / 2 / 22) * 1.15;
-    const from = { x: vw / 2, y: vh / 2, k: k0 };
+    const from = { x: vw / 2, y: stage.top + sh / 2, k: k0 };
     const r = reveal.from;
     const to = r && r.width > 0
       ? { x: r.left + (32 / 64) * r.width, y: r.top + (51.5 / 80) * r.height, k: r.width / 64 }
@@ -169,10 +184,11 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
       const x = from.x + (to.x - from.x) * e;
       const y = from.y + (to.y - from.y) * e;
       dropRef.current?.setAttribute('transform', `translate(${x - 32 * k} ${y - 51.5 * k}) scale(${k})`);
-      if (overlayRef.current) {
-        overlayRef.current.style.backgroundColor = 'transparent';
-        overlayRef.current.style.opacity = p > 0.86 ? String(1 - (p - 0.86) / 0.14) : '1';
-      }
+      // القطرة لا تغطي الشريطين وهي كبيرة؛ يُفتح القص العلوي فقط حين تصغر وتقترب من الشعار
+      const open = p < 0.7 ? 0 : Math.min(1, (p - 0.7) / 0.15);
+      if (svgRef.current) svgRef.current.style.clipPath = `inset(${stage.top * (1 - open)}px 0 ${stage.bottom}px 0)`;
+      if (fillRef.current) fillRef.current.style.opacity = '0';
+      if (overlayRef.current) overlayRef.current.style.opacity = p > 0.86 ? String(1 - (p - 0.86) / 0.14) : '1';
       if (p < 1) raf = requestAnimationFrame(step);
       else {
         document.documentElement.style.overflow = '';
@@ -198,8 +214,9 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
 
   if (reveal) {
     return (
-      <div ref={overlayRef} className="pointer-events-none fixed inset-0 z-[100]" style={{ backgroundColor: '#C81E3A' }} aria-hidden>
-        <svg width="100%" height="100%" className="absolute inset-0">
+      <div ref={overlayRef} className="pointer-events-none fixed inset-0 z-[100]" aria-hidden>
+        <div ref={fillRef} className="qh-stage" style={{ backgroundColor: '#C81E3A', zIndex: 0 }} />
+        <svg ref={svgRef} width="100%" height="100%" className="absolute inset-0" style={{ clipPath: 'inset(var(--qh-stage-top, 72px) 0 var(--qh-stage-bottom, 0px) 0)' }}>
           <path ref={dropRef} d={DROP} fill="#C81E3A" transform={`translate(${-1e4} 0) scale(1)`} />
         </svg>
       </div>
@@ -207,7 +224,7 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
   }
 
   return (
-    <div role="dialog" aria-label="افتتاحية قطرة حياة" className="fixed inset-0 z-[100] bg-[#050102]">
+    <div role="dialog" aria-label="افتتاحية قطرة حياة" className="qh-stage bg-[#050102]">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
 
       {!ready && (
@@ -216,43 +233,34 @@ export default function CinematicIntro({ quality, onDone, onFail }: Props) {
         </div>
       )}
 
-      {/* أزرار التحكم */}
-      <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 sm:p-6" style={{ paddingTop: 'max(16px, env(safe-area-inset-top))' }}>
-        <button
-          type="button"
-          onClick={toggleSound}
-          aria-pressed={sound}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-black/30 px-4 text-[14px] font-semibold text-white/90 backdrop-blur-md transition-colors hover:bg-black/45"
-        >
-          {sound ? <Volume2 size={18} aria-hidden /> : <VolumeX size={18} aria-hidden />}
-          {sound ? 'كتم الصوت' : 'تشغيل الصوت'}
-        </button>
-        <button
-          type="button"
-          onClick={finish}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 bg-black/30 px-4 text-[14px] font-semibold text-white/90 backdrop-blur-md transition-colors hover:bg-black/45"
-        >
-          تخطي المقدمة
-          <ChevronsLeft size={18} aria-hidden />
-        </button>
-      </div>
-
-      {/* شرح علمي لكل مرحلة */}
-      <div className="pointer-events-none absolute bottom-0 start-0 p-5 sm:p-8" style={{ paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }} aria-live="polite">
-        {cap && (
-          <div key={caption} className="animate-fade-up">
-            <span className="mb-2 block h-px w-10 bg-white/50" />
-            <p className="text-[16px] font-semibold leading-7 text-white/95 sm:text-[18px]">{cap.ar}</p>
-            <p className="ltr text-start text-[11px] font-semibold uppercase tracking-[0.22em] text-white/55">{cap.en}</p>
-          </div>
-        )}
+      {/* صدقة جارية: ذهبي ← فضي ← أخضر يتغير بالتدريج */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-4 pt-5 sm:pt-7">
+        <h2 className="qh-intro-title qh-intro-title--dark sdg-wave sdg-wave--bright">صدقة جارية</h2>
       </div>
 
       {/* FROM SD GENESIS */}
       <div
-        className={`pointer-events-none absolute inset-x-0 bottom-[22%] flex justify-center transition-all duration-700 ${credit ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
+        className={`pointer-events-none absolute inset-x-0 bottom-[34%] flex justify-center transition-all duration-700 ${credit ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
       >
         <SdGenesisCredit variant="intro" />
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-4 sm:p-6">
+        {/* شرح علمي لكل مرحلة */}
+        <div className="pointer-events-none min-h-[60px] self-start" aria-live="polite">
+          {cap && (
+            <div key={caption} className="animate-fade-up">
+              <span className="mb-2 block h-px w-10 bg-white/50" />
+              <p className="text-[16px] font-semibold leading-7 text-white/95 sm:text-[18px]">{cap.ar}</p>
+              <p className="ltr text-start text-[11px] font-semibold uppercase tracking-[0.22em] text-white/55">{cap.en}</p>
+            </div>
+          )}
+        </div>
+
+        {/* زر التخطي داخل الإطار، في المنتصف */}
+        <div className="flex justify-center">
+          <SkipFrame onSkip={finish} sound={{ on: sound, toggle: toggleSound }} />
+        </div>
       </div>
     </div>
   );

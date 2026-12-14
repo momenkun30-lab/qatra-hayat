@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import Intro from './Intro';
-import { CINEMA_SEEN_KEY, INTRO_SESSION_KEY, cinematicSupport, type Quality } from './cinematic/support';
+import { cinematicSupport, type Quality } from './cinematic/support';
+import { useIntroStage } from './introStage';
 
 type CineProps = { quality: Quality; onDone: () => void; onFail: () => void };
 type Mode = 'pending' | 'none' | 'short' | 'cinema';
@@ -11,34 +12,38 @@ type Mode = 'pending' | 'none' | 'short' | 'cinema';
 const LOAD_TIMEOUT_MS = 4000;
 
 /**
- * يقرر نوع المقدمة:
- * - أول زيارة على جهاز قادر: الافتتاحية السينمائية ثلاثية الأبعاد (تُحمَّل عند الحاجة فقط).
- * - الزيارات التالية، تقليل الحركة، توفير البيانات، أو جهاز غير قادر: المقدمة القصيرة الحالية.
- * - داخل نفس الجلسة: لا مقدمة إطلاقاً عند التنقل بين الصفحات.
+ * عُرضت الافتتاحية في هذا التحميل للصفحة؟ متغير في الذاكرة فقط:
+ * يعود إلى false عند كل فتح أو تحديث للموقع، فتظهر الافتتاحية في كل زيارة،
+ * ولا تتكرر عند الرجوع للرئيسية من صفحة أخرى داخل الموقع نفسه.
+ */
+let playedThisLoad = false;
+
+/**
+ * يقرر نوع المقدمة في كل زيارة:
+ * - جهاز قادر: الافتتاحية السينمائية ثلاثية الأبعاد (تُحمَّل عند الحاجة فقط).
+ * - تقليل الحركة، توفير البيانات، أو جهاز غير قادر: المقدمة القصيرة.
  * - ‎/?intro=cinema يعيد تشغيل الافتتاحية متى شاء الزائر.
+ * الافتتاحية تُعرض بين الشريط العلوي والشريط السفلي، فيبقيان ظاهرين أثناءها.
  */
 export default function IntroGate({ quote }: { quote: string }) {
   const [mode, setMode] = useState<Mode>('pending');
   const [quality, setQuality] = useState<Quality>('low');
   const [Cine, setCine] = useState<ComponentType<CineProps> | null>(null);
   const loaded = useRef(false);
+  const decided = useRef(false);
+
+  useIntroStage(mode !== 'none');
 
   useLayoutEffect(() => {
-    let sameSession = false, seen = false;
+    if (decided.current) return;
+    decided.current = true;
     const force = new URLSearchParams(window.location.search).get('intro') === 'cinema';
-    try {
-      sameSession = window.sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
-      seen = window.localStorage.getItem(CINEMA_SEEN_KEY) === '1';
-    } catch {
-      /* التخزين غير متاح */
-    }
-    if (sameSession && !force) return setMode('none');
-    if (!seen || force) {
-      const support = cinematicSupport();
-      if (support.ok) {
-        setQuality(support.quality);
-        return setMode('cinema');
-      }
+    if (playedThisLoad && !force) return setMode('none');
+    playedThisLoad = true;
+    const support = cinematicSupport();
+    if (support.ok) {
+      setQuality(support.quality);
+      return setMode('cinema');
     }
     setMode('short');
   }, []);
@@ -80,7 +85,7 @@ export default function IntroGate({ quote }: { quote: string }) {
     <div
       aria-hidden
       data-intro-cover
-      className={`qh-cover-failsafe fixed inset-0 z-[100] flex items-center justify-center transition-colors duration-500 ${mode === 'cinema' ? 'bg-[#050102]' : 'bg-paper'}`}
+      className={`qh-stage qh-cover-failsafe flex items-center justify-center transition-colors duration-500 ${mode === 'cinema' ? 'bg-[#050102]' : 'bg-paper'}`}
     >
       {mode === 'cinema' && <span className="h-3 w-3 animate-ping rounded-full bg-brand/70" />}
     </div>
