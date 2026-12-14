@@ -13,6 +13,9 @@ export type SeekerDetails = {
   reason: string;
   units: number;
   patientName: string;
+  /** آخر ولاية ومحلية اختارهما الباحث (لإعادة تعبئة النموذج فقط) */
+  stateCode?: string;
+  area?: string;
 };
 
 export const SEEKER_KEY = 'qh_seeker_details';

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Info, Loader2, MapPin } from 'lucide-react';
 import type { StateOption } from '@/lib/data';
 import { pushLocation, setLocationSync } from '@/lib/locationSync';
+import { localitiesOf, orderStates } from '@/lib/localities';
 
 export type DonorFormValues = {
   fullName: string;
@@ -208,17 +209,36 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <label htmlFor="stateCode" className="label">الولاية</label>
-              <select id="stateCode" value={v.stateCode} onChange={(e) => set('stateCode', e.target.value)} className="field">
+              <select
+                id="stateCode"
+                value={v.stateCode}
+                onChange={(e) => {
+                  set('stateCode', e.target.value);
+                  set('city', ''); // محليات الولاية الجديدة فقط
+                }}
+                className="field"
+              >
                 <option value="" disabled>اختر ولايتك</option>
-                {states.map((s) => (
+                {orderStates(states).map((s) => (
                   <option key={s.code} value={s.code}>{s.nameAr}</option>
                 ))}
               </select>
               {errors.stateCode && <p className="error-text">{errors.stateCode}</p>}
             </div>
             <div>
-              <label htmlFor="city" className="label">المدينة أو المنطقة</label>
-              <input id="city" value={v.city} onChange={(e) => set('city', e.target.value)} maxLength={60} placeholder="مثال: بحري، ود مدني" className="field" />
+              <label htmlFor="city" className="label">المحلية</label>
+              <select
+                id="city"
+                value={localitiesOf(v.stateCode).includes(v.city) ? v.city : ''}
+                onChange={(e) => set('city', e.target.value)}
+                disabled={!v.stateCode}
+                className="field disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <option value="" disabled>{v.stateCode ? 'اختر محليتك' : 'اختر الولاية أولاً'}</option>
+                {localitiesOf(v.stateCode).map((a) => (
+                  <option key={a} value={a}>{a}</option>
+                ))}
+              </select>
               {errors.city && <p className="error-text">{errors.city}</p>}
             </div>
           </div>

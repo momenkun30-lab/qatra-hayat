@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { BLOOD_TYPES, DONATION_TYPES, QUOTE_KINDS, QUOTE_PLACEMENTS, REPORT_REASONS } from './constants';
 import { normalizeSudanPhone } from './phone';
+import { isLocalityOf } from './localities';
 
 /** معرّف مستند Firestore: مصدر واحد لكل المسارات */
 const docId = () => z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
@@ -36,12 +37,16 @@ export const donorSchema = z.object({
     .max(120, 'البريد طويل جداً')
     .email('اكتب بريداً إلكترونياً صحيحاً'),
   stateCode: z.string().regex(/^[A-Z]{2}$/, 'اختر الولاية'),
-  city: text(2, 60, 'المدينة أو المنطقة'),
+  city: z.string({ required_error: 'اختر المحلية' }).trim().min(1, 'اختر المحلية'),
   sex: z.enum(['male', 'female'], { errorMap: () => ({ message: 'اختر الجنس' }) }),
   showPhone: z.literal(true, { errorMap: () => ({ message: 'الموافقة مطلوبة ليظهر رقمك للباحثين' }) }),
   showOnLeaderboard: z.boolean().optional().default(false),
   locationConsent: z.boolean().optional().default(false),
 }).superRefine((v, ctx) => {
+  // المحلية يجب أن تكون من محليات الولاية المختارة (القائمة المعتمدة)
+  if (v.stateCode && v.city && !isLocalityOf(v.stateCode, v.city)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['city'], message: 'اختر المحلية من القائمة' });
+  }
   if (v.phone && v.phone2 && v.phone === v.phone2) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['phone2'], message: 'اكتب رقماً مختلفاً عن الرقم الأول' });
   }

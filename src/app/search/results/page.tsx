@@ -7,13 +7,14 @@ import { getActiveBloodTypes, getStates, stateName } from '@/lib/data';
 import { searchDonors } from '@/lib/search';
 import { clampRing, computeRings, MAX_RING } from '@/lib/rings';
 import { validGeo } from '@/lib/geo';
+import { isLocalityOf } from '@/lib/localities';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'نتائج البحث', robots: { index: false } };
 
 const RING_STEPS = ['ولايتك', 'المجاورة', 'الأبعد', 'كل السودان'];
 
-type SP = Promise<{ state?: string; type?: string; ring?: string; lat?: string; lng?: string }>;
+type SP = Promise<{ state?: string; type?: string; ring?: string; lat?: string; lng?: string; area?: string }>;
 
 export default async function ResultsPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
@@ -24,13 +25,16 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
 
   const ring = clampRing(sp.ring);
   const near = sp.lat && sp.lng ? validGeo(sp.lat, sp.lng) : null;
-  const { donors, available } = await searchDonors({ states, origin, bloodType: type, ring, near });
-  const originName = stateName(states, origin);
+  // المحلية تُقبل فقط إن كانت من محليات الولاية المختارة
+  const area = sp.area && isLocalityOf(origin, sp.area) ? sp.area : '';
+  const { donors, available } = await searchDonors({ states, origin, bloodType: type, ring, near, area });
+  const stateLabel = stateName(states, origin);
+  const originName = area ? `${stateLabel} — ${area}` : stateLabel;
 
   const rings = computeRings(states, origin);
   const nextRing = ring + 1;
   const nextStates = [...rings.entries()].filter(([, r]) => r === nextRing).map(([c]) => stateName(states, c));
-  const expandHref = `/search/results?state=${origin}&type=${encodeURIComponent(type)}&ring=${nextRing}${near ? `&lat=${near.lat}&lng=${near.lng}` : ''}`;
+  const expandHref = `/search/results?state=${origin}&type=${encodeURIComponent(type)}&ring=${nextRing}${area ? `&area=${encodeURIComponent(area)}` : ''}${near ? `&lat=${near.lat}&lng=${near.lng}` : ''}`;
   const availableDonors = donors.filter((d) => d.status === 'available');
   const restingDonors = donors.filter((d) => d.status !== 'available');
 

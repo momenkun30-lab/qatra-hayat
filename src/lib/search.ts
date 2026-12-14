@@ -29,6 +29,8 @@ export async function searchDonors(params: {
   bloodType: string;
   ring: number;
   near?: GeoPoint | null;
+  /** محلية المريض: متبرعو المحلية نفسها يظهرون أولاً */
+  area?: string;
 }): Promise<{ donors: PublicDonor[]; available: number; unavailable: number }> {
   const rings = computeRings(params.states, params.origin);
   const activeCodes = new Set(params.states.filter((s) => s.active).map((s) => s.code));
@@ -71,6 +73,7 @@ export async function searchDonors(params: {
     .sort(
       (a, b) =>
         STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
+        (params.area ? Number(b.city === params.area && b.stateCode === params.origin) - Number(a.city === params.area && a.stateCode === params.origin) : 0) ||
         // الأقرب للمريض أولاً حين تتوفر المسافة، ثم الولاية الأقرب
         (params.near ? (a._km ?? Infinity) - (b._km ?? Infinity) : 0) ||
         a.ring - b.ring ||
