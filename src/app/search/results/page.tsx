@@ -6,13 +6,14 @@ import DonorCard from '@/components/DonorCard';
 import { getActiveBloodTypes, getStates, stateName } from '@/lib/data';
 import { searchDonors } from '@/lib/search';
 import { clampRing, computeRings, MAX_RING } from '@/lib/rings';
+import { validGeo } from '@/lib/geo';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'نتائج البحث', robots: { index: false } };
 
 const RING_STEPS = ['ولايتك', 'المجاورة', 'الأبعد', 'كل السودان'];
 
-type SP = Promise<{ state?: string; type?: string; ring?: string }>;
+type SP = Promise<{ state?: string; type?: string; ring?: string; lat?: string; lng?: string }>;
 
 export default async function ResultsPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
@@ -22,13 +23,14 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
   if (!states.some((s) => s.code === origin) || !bloodTypes.includes(type)) redirect('/search');
 
   const ring = clampRing(sp.ring);
-  const { donors, available } = await searchDonors({ states, origin, bloodType: type, ring });
+  const near = sp.lat && sp.lng ? validGeo(sp.lat, sp.lng) : null;
+  const { donors, available } = await searchDonors({ states, origin, bloodType: type, ring, near });
   const originName = stateName(states, origin);
 
   const rings = computeRings(states, origin);
   const nextRing = ring + 1;
   const nextStates = [...rings.entries()].filter(([, r]) => r === nextRing).map(([c]) => stateName(states, c));
-  const expandHref = `/search/results?state=${origin}&type=${encodeURIComponent(type)}&ring=${nextRing}`;
+  const expandHref = `/search/results?state=${origin}&type=${encodeURIComponent(type)}&ring=${nextRing}${near ? `&lat=${near.lat}&lng=${near.lng}` : ''}`;
   const availableDonors = donors.filter((d) => d.status === 'available');
   const restingDonors = donors.filter((d) => d.status !== 'available');
 
@@ -49,6 +51,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
             <p className="mt-1 text-[15px] text-ink-soft">
               فصيلة <span className="ltr font-semibold">{type}</span> · قرب {originName}
             </p>
+            {near && <p className="mt-1 text-[13px] font-semibold text-nile">مرتّبون من الأقرب إلى المريض</p>}
           </div>
         </header>
 
@@ -123,7 +126,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: SP }
         <aside className="mt-10 flex items-start gap-3 rounded-card bg-nile-soft p-5 text-[15px] leading-7 text-ink">
           <HeartHandshake size={22} className="mt-1 shrink-0 text-nile" aria-hidden />
           <p>
-            عند التواصل مع المتبرع، اذكر اسم المستشفى أو بنك الدم وموعد الحاجة. التبرع يتم دائماً داخل منشأة صحية، ولا يحق لأي طرف طلب مقابل مادي.
+            اضغط «إظهار بيانات التواصل والرسالة» عند المتبرع، وستجد رسالة كاملة بتفاصيل الحالة جاهزة لواتساب أو البريد. التبرع يتم دائماً داخل منشأة صحية، ولا يحق لأي طرف طلب مقابل مادي.
           </p>
         </aside>
       </div>

@@ -40,5 +40,12 @@ export async function POST(req: Request) {
   if (availabilityOf({ unavailableUntil: donor.unavailableUntil, awaitingConfirm: donor.awaitingConfirm }) !== 'available') {
     return fail('هذا المتبرع في فترة راحة الآن', 409);
   }
-  return json({ ok: true, phone: donor.phone, display: formatPhone(donor.phone) });
+  return json({
+    ok: true,
+    phone: donor.phone,
+    display: formatPhone(donor.phone),
+    phone2: donor.phone2 ?? '',
+    display2: donor.phone2 ? formatPhone(donor.phone2) : '',
+    email: donor.email ?? '',
+  });
 }

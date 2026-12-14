@@ -38,6 +38,7 @@ export async function POST(req: Request, { params }: Ctx) {
       donorName: donor.fullName,
       bloodType: donor.bloodType,
       phone: donor.phone,
+      phone2: donor.phone2 ?? '',
       createdAt: new Date(),
     });
     tx.update(reqRef, { responders: FieldValue.increment(1) });

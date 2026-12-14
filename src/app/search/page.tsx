@@ -20,7 +20,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <div className="container-qh py-10 sm:py-14">
       <div className="mx-auto max-w-xl">
         <h1 className="text-[30px] font-bold leading-tight">نبحث معك عن متبرع</h1>
-        <p className="mt-2 text-[17px] text-ink-soft">خطوتان فقط، ولا تحتاج إلى أي حساب.</p>
+        <p className="mt-2 text-[17px] text-ink-soft">اكتب تفاصيل الحالة مرة واحدة، ونجهّز منها رسالة كاملة للمتبرع. لا تحتاج إلى أي حساب.</p>
 
         <div className="card mt-8 p-5 sm:p-7">
           <SearchForm states={states} bloodTypes={bloodTypes} defaultType={defaultType} />

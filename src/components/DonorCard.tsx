@@ -1,4 +1,4 @@
-import { CalendarClock, CheckCircle2, MapPin } from 'lucide-react';
+import { CalendarClock, CheckCircle2, MapPin, Navigation } from 'lucide-react';
 import type { PublicDonor } from '@/lib/search';
 import { formatShortDate } from '@/lib/format';
 import RevealPhone from './RevealPhone';
@@ -34,6 +34,12 @@ export default function DonorCard({ donor, neededIn }: { donor: PublicDonor; nee
             {donor.stateName} · {donor.city}
             {donor.ring > 1 && <span className="text-[13px]">({RING_LABEL[donor.ring]})</span>}
           </p>
+          {donor.distance && (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-nile-soft px-2.5 py-1 text-[13px] font-semibold text-nile">
+              <Navigation size={13} aria-hidden />
+              {donor.distance}
+            </p>
+          )}
         </div>
       </div>
 
@@ -43,7 +49,7 @@ export default function DonorCard({ donor, neededIn }: { donor: PublicDonor; nee
         </div>
       ) : (
         <p className="mt-4 rounded-xl bg-mist px-4 py-3 text-[14px] leading-6 text-ink-soft">
-          هذا المتبرع في فترة راحة بعد تبرع سابق حفاظاً على صحته، لذلك لا نعرض رقمه الآن.
+          هذا المتبرع في فترة راحة بعد تبرع سابق حفاظاً على صحته، لذلك لا نعرض بيانات تواصله الآن.
         </p>
       )}
 

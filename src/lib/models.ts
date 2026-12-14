@@ -55,12 +55,21 @@ export type DonorDoc = {
   fullName: string;
   bloodType: string;
   phone: string;
+  /** رقم التواصل الثاني (إجباري للتسجيلات الجديدة) */
+  phone2?: string;
+  /** بريد التواصل — يظهر للباحث مع الرقمين */
+  email?: string;
   stateCode: string;
   city: string;
   sex: 'male' | 'female';
   showPhone: boolean;
   /** موافقة صريحة على الظهور في لوحة الأكثر تبرعاً (مغلقة افتراضياً) */
   showOnLeaderboard: boolean;
+  /** موافقة على تحديث الموقع تلقائياً لترتيب الأقرب للمريض */
+  locationConsent?: boolean;
+  /** موقع تقريبي (~1 كم) لا يُعرض لأحد */
+  geo?: { lat: number; lng: number } | null;
+  geoAt?: Date | null;
   phoneConsentAt: Date;
   visible: boolean;
   suspended: boolean;
@@ -132,6 +141,7 @@ export type ResponseDoc = {
   donorName: string;
   bloodType: string;
   phone: string;
+  phone2?: string;
   createdAt: Date;
 };
 export type PushSubDoc = { _id: string; uid: string; endpoint: string; p256dh: string; auth: string; createdAt: Date };

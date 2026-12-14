@@ -96,7 +96,14 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           <dl className="mt-4 grid gap-x-6 gap-y-4 text-[15px] sm:grid-cols-2">
             <Row label="الاسم">{donor.fullName}</Row>
             <Row label="فصيلة الدم"><span className="type-chip h-8 min-w-[44px] text-[15px]">{donor.bloodType}</span></Row>
-            <Row label="رقم الهاتف"><span className="ltr">{formatPhone(donor.phone)}</span></Row>
+            <Row label="رقما التواصل">
+              <span className="ltr block">{formatPhone(donor.phone)}</span>
+              {donor.phone2 ? <span className="ltr block">{formatPhone(donor.phone2)}</span> : <span className="text-wait">أضف رقماً ثانياً من «تعديل»</span>}
+            </Row>
+            <Row label="البريد الإلكتروني">{donor.email ? <span className="ltr">{donor.email}</span> : <span className="text-wait">أضف بريدك من «تعديل»</span>}</Row>
+            <Row label="تحديث الموقع التلقائي">
+              {donor.locationConsent ? (donor.geoAt ? `مفعّل · آخر تحديث ${formatDate(donor.geoAt)}` : 'مفعّل · بانتظار إذن الموقع') : 'غير مفعّل'}
+            </Row>
             <Row label="المكان">{place}</Row>
             <Row label="آخر تبرع">
               {donor.lastDonationAt

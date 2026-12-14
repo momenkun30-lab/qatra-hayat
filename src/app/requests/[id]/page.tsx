@@ -100,11 +100,17 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
                       <span className="ltr font-semibold">{x.bloodType}</span> · {timeAgo(x.createdAt)}
                     </span>
                   </span>
-                  <span className="flex gap-2">
+                  <span className="flex flex-wrap gap-2">
                     <a href={`tel:${x.phone}`} className="btn-primary min-h-[44px] px-4 text-[15px]">
                       <Phone size={16} aria-hidden />
                       <span className="ltr">{formatPhone(x.phone)}</span>
                     </a>
+                    {x.phone2 && (
+                      <a href={`tel:${x.phone2}`} className="btn-secondary min-h-[44px] px-4 text-[15px]">
+                        <Phone size={16} aria-hidden />
+                        <span className="ltr">{formatPhone(x.phone2)}</span>
+                      </a>
+                    )}
                     <a
                       href={whatsappLink(x.phone, `السلام عليكم، شكراً لاستجابتك لطلب الدم (${r.bloodType}) في ${r.facility} عبر قطرة حياة.`)}
                       target="_blank"
