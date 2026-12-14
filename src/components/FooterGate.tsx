@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import PortalGalaxy from './portal/PortalGalaxy';
 
 /**
@@ -14,6 +14,14 @@ import PortalGalaxy from './portal/PortalGalaxy';
  */
 export default function FooterGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const inner = pathname !== '/' && !pathname.startsWith('/admin');
+
+  // محتوى الصفحة (النموذج/التفاصيل) يملأ الشاشة أولاً، والبوابة تحته لا تظهر إلا بالنزول.
+  // (CSS ‎:has يطبّق هذا من أول رسم؛ هذه نسخة احتياطية للمتصفحات القديمة)
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-inner-page', inner);
+  }, [inner]);
+
   if (pathname === '/') return <>{children}</>;
   if (pathname.startsWith('/admin')) return null;
   return (
