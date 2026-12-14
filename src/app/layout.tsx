@@ -3,6 +3,7 @@ import { Cinzel, IBM_Plex_Sans_Arabic, Inter, Noto_Naskh_Arabic } from 'next/fon
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FooterGate from '@/components/FooterGate';
+import RouteScrollTop from '@/components/RouteScrollTop';
 import ServiceWorker from '@/components/ServiceWorker';
 import LocationSync from '@/components/LocationSync';
 import SdGenesisStrip from '@/components/SdGenesisStrip';
@@ -80,11 +81,12 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${plex.variable} ${brand.variable} ${naskh.variable} ${elegant.variable}`}>
+    <html lang="ar" dir="rtl" data-scroll-behavior="smooth" className={`${plex.variable} ${brand.variable} ${naskh.variable} ${elegant.variable}`}>
       <body className="min-h-dvh font-sans">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[200] focus:rounded-xl focus:bg-white focus:px-4 focus:py-2">
           انتقل إلى المحتوى
         </a>
+        <RouteScrollTop />
         <Header />
         <main id="main">{children}</main>
         <FooterGate>
