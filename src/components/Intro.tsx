@@ -81,6 +81,11 @@ export default function Intro({ quote }: { quote: string }) {
         )}
       </div>
 
+      {/* FROM SD GENESIS فوق زر التخطي */}
+      <div className="pointer-events-none relative z-[1] flex w-full justify-center px-4 pt-3">
+        <p dir="ltr" className="qh-intro-from qh-intro-title--light sdg-wave sdg-wave--deep">FROM SD GENESIS</p>
+      </div>
+
       {/* زر التخطي داخل الإطار، في المنتصف */}
       <div className="relative z-[1] flex w-full justify-center px-4 pb-5 pt-3 sm:pb-7">
         <SkipFrame onSkip={skip} />
