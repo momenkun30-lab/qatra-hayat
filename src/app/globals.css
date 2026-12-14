@@ -2522,3 +2522,145 @@
     linear-gradient(180deg, rgba(37, 211, 102, 0.06), transparent 40%),
     #fff;
 }
+
+/* ══ إطار «قطرة حياة منصة مجانية» (التذييل) ══
+   معدن بألوان المنصة والهوية: أحمر الدم ← ذهبي ← فضي ← زمردي، وورقة كريمية بداخله.
+   بلا حركة: خلفيات ثابتة فقط (آمن على شاشات الجوال). */
+.qh-pledge {
+  position: relative;
+  width: 100%;
+  max-width: 54rem;
+  margin-inline: auto;
+  padding: 7px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #6e0c1f 0%, #c81e3a 14%, #ff8a96 22%, #fcd350 36%, #fff1b8 46%, #b6b1b5 56%, #f9f5eb 62%, #b6b1b5 68%, #42c254 84%, #0b4a1b 100%);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 30px 60px -36px rgba(110, 12, 31, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.3);
+}
+.qh-pledge::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 27px;
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+.qh-pledge__inner {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 20px 28px;
+  border-radius: 24px;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  background:
+    radial-gradient(70% 40% at 50% 0%, rgba(200, 30, 58, 0.08), transparent 70%),
+    radial-gradient(60% 40% at 50% 100%, rgba(66, 194, 84, 0.09), transparent 70%),
+    linear-gradient(180deg, #fffdf8 0%, #fff8ea 100%);
+  box-shadow: inset 0 2px 10px rgba(110, 12, 31, 0.08);
+}
+@media (min-width: 640px) {
+  .qh-pledge__inner { padding: 40px 48px 36px; }
+}
+.qh-pledge__corner {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 0 solid rgba(188, 126, 4, 0.6);
+}
+.qh-pledge__corner--ts { top: 11px; left: 11px; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 10px; }
+.qh-pledge__corner--te { top: 11px; right: 11px; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 10px; }
+.qh-pledge__corner--bs { bottom: 11px; left: 11px; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 10px; }
+.qh-pledge__corner--be { bottom: 11px; right: 11px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 10px; }
+.qh-pledge__head { display: flex; justify-content: center; }
+.qh-pledge__rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px 0 20px;
+}
+.qh-pledge__rule span {
+  height: 1px;
+  width: min(120px, 28%);
+  background: linear-gradient(90deg, transparent, rgba(188, 126, 4, 0.75), transparent);
+}
+.qh-pledge__rule i {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background: linear-gradient(135deg, #c81e3a, #fcd350);
+  box-shadow: 0 0 0 3px rgba(252, 211, 80, 0.2);
+}
+.qh-pledge__lead,
+.qh-pledge__dua {
+  margin: 0;
+  font-size: clamp(16.5px, 4.4vw, 18px);
+  line-height: 2.1;
+  color: #1d1b1c;
+  text-align: justify;
+  text-justify: inter-word;
+}
+.qh-pledge__lead { font-weight: 500; }
+.qh-pledge__block {
+  margin: 22px 0 0;
+  padding: 16px 16px 6px;
+  border-radius: 18px;
+  border: 1.5px solid;
+}
+.qh-pledge__block p {
+  margin: 0 0 12px;
+  font-size: clamp(16px, 4.3vw, 17.5px);
+  line-height: 2.05;
+  color: #2a2627;
+}
+.qh-pledge__block--ayat {
+  border-color: rgba(188, 126, 4, 0.35);
+  background: linear-gradient(180deg, rgba(252, 211, 80, 0.12), rgba(255, 255, 255, 0.7));
+}
+.qh-pledge__block--hadith {
+  border-color: rgba(18, 112, 42, 0.28);
+  background: linear-gradient(180deg, rgba(66, 194, 84, 0.1), rgba(255, 255, 255, 0.7));
+}
+.qh-pledge__intro { font-weight: 600; color: #6b6466; }
+.qh-pledge__ayah,
+.qh-pledge__hadith {
+  font-family: var(--font-naskh), var(--font-plex), serif;
+  font-size: 1.12em;
+  font-weight: 600;
+}
+.qh-pledge__ayah { color: #7a4d02; }
+.qh-pledge__hadith { color: #0d5a22; }
+.qh-pledge__ref { font-size: 0.86em; font-weight: 600; color: #8a8285; white-space: nowrap; }
+.qh-pledge__dua {
+  margin-top: 22px;
+  padding: 18px 18px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #ecdcc4;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+  font-family: var(--font-naskh), var(--font-plex), serif;
+}
+.qh-pledge__sign {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px dashed rgba(188, 126, 4, 0.45);
+  text-align: center;
+}
+.qh-pledge__sign p { margin: 0; }
+.qh-pledge__brand {
+  font-size: clamp(22px, 6vw, 26px);
+  font-weight: 700;
+  color: #9e1530;
+}
+.qh-pledge__motto {
+  margin-top: 4px !important;
+  font-size: clamp(15px, 4vw, 16.5px);
+  font-weight: 600;
+  line-height: 1.9;
+  letter-spacing: 0.01em;
+  color: #7a4d02;
+}
