@@ -36,11 +36,14 @@ export default async function EditProfilePage() {
               fullName: donor.fullName,
               bloodType: donor.bloodType,
               phone: donor.phone.replace('+249', '0'),
+              phone2: donor.phone2 ? donor.phone2.replace('+249', '0') : '',
+              email: donor.email ?? user.email ?? '',
               stateCode: donor.stateCode,
               city: donor.city,
               sex: donor.sex as 'male' | 'female',
               showPhone: true,
               showOnLeaderboard: Boolean(donor.showOnLeaderboard),
+              locationConsent: Boolean(donor.locationConsent),
             }}
           />
         </div>

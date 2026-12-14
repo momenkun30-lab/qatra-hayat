@@ -2,18 +2,22 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Info, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Info, Loader2, MapPin } from 'lucide-react';
 import type { StateOption } from '@/lib/data';
+import { pushLocation, setLocationSync } from '@/lib/locationSync';
 
 export type DonorFormValues = {
   fullName: string;
   bloodType: string;
   phone: string;
+  phone2: string;
+  email: string;
   stateCode: string;
   city: string;
   sex: '' | 'male' | 'female';
   showPhone: boolean;
   showOnLeaderboard?: boolean;
+  locationConsent?: boolean;
 };
 
 type Props = {
@@ -68,6 +72,9 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
         if (json.fields && ['fullName', 'bloodType', 'sex'].some((k) => k in json.fields)) setStep(1);
         return;
       }
+      // تحديث الموقع التلقائي: يُطلب إذن المتصفح فقط بعد موافقة المتبرع
+      setLocationSync(Boolean(v.locationConsent));
+      if (v.locationConsent) await pushLocation();
       router.push(mode === 'create' ? '/profile?welcome=1' : '/profile?saved=1');
       router.refresh();
     } catch {
@@ -146,7 +153,7 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
       {showStep2 && (
         <div className="grid animate-fade-up gap-6">
           <div>
-            <label htmlFor="phone" className="label">رقم الهاتف</label>
+            <label htmlFor="phone" className="label">رقم التواصل الأول</label>
             <input
               id="phone"
               type="tel"
@@ -158,11 +165,44 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
               autoComplete="tel"
               className="field text-start"
             />
+            {errors.phone && <p className="error-text">{errors.phone}</p>}
+          </div>
+
+          <div>
+            <label htmlFor="phone2" className="label">رقم التواصل الثاني</label>
+            <input
+              id="phone2"
+              type="tel"
+              inputMode="tel"
+              dir="ltr"
+              placeholder="01X XXX XXXX"
+              value={v.phone2}
+              onChange={(e) => set('phone2', e.target.value)}
+              className="field text-start"
+            />
+            <p className="hint">رقم آخر لك أو لأحد أفراد أسرتك، حتى يصلك الباحث إن تعذّر الرقم الأول.</p>
+            {errors.phone2 && <p className="error-text">{errors.phone2}</p>}
+          </div>
+
+          <div>
+            <label htmlFor="email" className="label">البريد الإلكتروني</label>
+            <input
+              id="email"
+              type="email"
+              inputMode="email"
+              dir="ltr"
+              autoComplete="email"
+              placeholder="name@example.com"
+              value={v.email}
+              onChange={(e) => set('email', e.target.value)}
+              maxLength={120}
+              className="field text-start"
+            />
+            {errors.email && <p className="error-text">{errors.email}</p>}
             <p className="mt-2 flex gap-2 rounded-xl bg-wait-soft px-3 py-2.5 text-[14px] leading-6 text-ink">
               <Info size={16} className="mt-1 shrink-0 text-wait" aria-hidden />
-              رقم هاتفك سيكون ظاهراً للأشخاص الذين يبحثون عن متبرعين بالدم، حتى يتمكنوا من التواصل معك عند الحاجة إلى التبرع.
+              سيظهر رقماك وبريدك للأشخاص الذين يبحثون عن متبرعين بالدم، حتى يتمكنوا من التواصل معك عند الحاجة إلى التبرع.
             </p>
-            {errors.phone && <p className="error-text">{errors.phone}</p>}
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2">
@@ -186,10 +226,27 @@ export default function DonorForm({ mode, states, bloodTypes, initial }: Props) 
           <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-white p-4 has-[:checked]:border-brand/40 has-[:checked]:bg-brand-blush/50">
             <input type="checkbox" checked={v.showPhone} onChange={(e) => set('showPhone', e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-brand" />
             <span className="text-[15px] leading-7">
-              أوافق على إظهار رقم هاتفي للباحثين عن متبرعين، وأعلم أنني أستطيع إخفاءه أو حذف حسابي في أي وقت.
+              أوافق على إظهار رقمي هاتفي وبريدي للباحثين عن متبرعين، وأعلم أنني أستطيع إخفاءها أو حذف حسابي في أي وقت.
             </span>
           </label>
           {errors.showPhone && <p className="error-text -mt-4">{errors.showPhone}</p>}
+
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-white p-4 has-[:checked]:border-nile/40 has-[:checked]:bg-nile-soft/60">
+            <input
+              type="checkbox"
+              checked={Boolean(v.locationConsent)}
+              onChange={(e) => set('locationConsent', e.target.checked)}
+              className="mt-1 h-5 w-5 shrink-0 accent-nile"
+            />
+            <span className="text-[15px] leading-7">
+              <span className="flex items-center gap-1.5 font-semibold">
+                <MapPin size={16} className="text-nile" aria-hidden />
+                أوافق على تحديث موقعي تلقائياً
+              </span>
+              ليظهر اسمي أولاً للمرضى الأقرب إليّ. يُحفظ موقع تقريبي فقط (نحو كيلومتر) ولا يظهر لأحد؛ يرى الباحث المسافة التقريبية فقط. يمكنك إيقافه في أي وقت.
+              <span className="block text-[14px] text-ink-soft">اختياري. سيطلب المتصفح إذن الموقع بعد الحفظ.</span>
+            </span>
+          </label>
 
           <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-white p-4 has-[:checked]:border-nile/40 has-[:checked]:bg-nile-soft/60">
             <input

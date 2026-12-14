@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FooterGate from '@/components/FooterGate';
 import ServiceWorker from '@/components/ServiceWorker';
+import LocationSync from '@/components/LocationSync';
 import SdGenesisStrip from '@/components/SdGenesisStrip';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
@@ -91,6 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </FooterGate>
         <SdGenesisStrip />
         <ServiceWorker />
+        <LocationSync />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>

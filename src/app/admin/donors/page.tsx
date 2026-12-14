@@ -22,7 +22,7 @@ export default async function AdminDonors({ searchParams }: { searchParams: SP }
   const phone = q ? normalizeSudanPhone(q) : null;
   const filtered = (await allDonors())
     .filter((d) => {
-      if (q && !(phone ? d.phone === phone : d.fullName.toLowerCase().includes(q) || d.city.toLowerCase().includes(q))) return false;
+      if (q && !(phone ? d.phone === phone || d.phone2 === phone : d.fullName.toLowerCase().includes(q) || d.city.toLowerCase().includes(q))) return false;
       if (sp.state && d.stateCode !== sp.state) return false;
       if (sp.type && d.bloodType !== sp.type) return false;
       if (sp.status === 'suspended' && !d.suspended) return false;
@@ -80,7 +80,7 @@ export default async function AdminDonors({ searchParams }: { searchParams: SP }
                   {st === 'awaiting' && <span className="badge bg-wait-soft text-wait">بانتظار التأكيد</span>}
                 </p>
                 <p className="mt-1 text-[14px] text-ink-soft">
-                  <span className="ltr">{formatPhone(d.phone)}</span> · {names.get(d.stateCode) ?? d.stateCode} · {d.city} · سُجّل {formatDate(d.createdAt)}
+                  <span className="ltr">{formatPhone(d.phone)}</span>{d.phone2 && <> · <span className="ltr">{formatPhone(d.phone2)}</span></>} · {names.get(d.stateCode) ?? d.stateCode} · {d.city} · سُجّل {formatDate(d.createdAt)}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

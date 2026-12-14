@@ -5,6 +5,17 @@ import { normalizeSudanPhone } from './phone';
 /** معرّف مستند Firestore: مصدر واحد لكل المسارات */
 const docId = () => z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 
+/** رقم جوال سوداني يُوحَّد إلى +249XXXXXXXXX */
+const sudanPhone = (required: string) =>
+  z.string({ required_error: required }).transform((v, ctx) => {
+    const n = normalizeSudanPhone(v);
+    if (!n) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: v.trim() ? 'اكتب رقم جوال سوداني صحيح، مثل 0912345678' : required });
+      return z.NEVER;
+    }
+    return n;
+  });
+
 const text = (min: number, max: number, label: string) =>
   z
     .string({ required_error: `${label} مطلوب` })
@@ -16,21 +27,24 @@ const text = (min: number, max: number, label: string) =>
 export const donorSchema = z.object({
   fullName: text(3, 80, 'الاسم'),
   bloodType: z.enum(BLOOD_TYPES, { errorMap: () => ({ message: 'اختر فصيلة الدم' }) }),
-  phone: z
-    .string({ required_error: 'رقم الهاتف مطلوب' })
-    .transform((v, ctx) => {
-      const n = normalizeSudanPhone(v);
-      if (!n) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'اكتب رقم جوال سوداني صحيح، مثل 0912345678' });
-        return z.NEVER;
-      }
-      return n;
-    }),
+  phone: sudanPhone('رقم الهاتف مطلوب'),
+  phone2: sudanPhone('رقم التواصل الثاني مطلوب'),
+  email: z
+    .string({ required_error: 'البريد الإلكتروني مطلوب' })
+    .trim()
+    .toLowerCase()
+    .max(120, 'البريد طويل جداً')
+    .email('اكتب بريداً إلكترونياً صحيحاً'),
   stateCode: z.string().regex(/^[A-Z]{2}$/, 'اختر الولاية'),
   city: text(2, 60, 'المدينة أو المنطقة'),
   sex: z.enum(['male', 'female'], { errorMap: () => ({ message: 'اختر الجنس' }) }),
   showPhone: z.literal(true, { errorMap: () => ({ message: 'الموافقة مطلوبة ليظهر رقمك للباحثين' }) }),
   showOnLeaderboard: z.boolean().optional().default(false),
+  locationConsent: z.boolean().optional().default(false),
+}).superRefine((v, ctx) => {
+  if (v.phone && v.phone2 && v.phone === v.phone2) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['phone2'], message: 'اكتب رقماً مختلفاً عن الرقم الأول' });
+  }
 });
 export type DonorInput = z.infer<typeof donorSchema>;
 
@@ -124,4 +138,9 @@ export const pushSubSchema = z.object({
     p256dh: z.string().regex(/^[A-Za-z0-9_-]{20,200}={0,2}$/),
     auth: z.string().regex(/^[A-Za-z0-9_-]{8,100}={0,2}$/),
   }),
+});
+
+export const locationSchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
 });

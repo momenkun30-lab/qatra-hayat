@@ -2505,3 +2505,20 @@
 }
 .qh-warp__skip:focus-visible { outline: 2px solid #fcd350; outline-offset: 3px; }
 .qh-portal-section--page { padding-bottom: 30px; }
+
+/* ── رسالة المتبرع الجاهزة ───────────────────── */
+.qh-msg__body {
+  margin: 0;
+  max-height: 22rem;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 0.25rem 1rem 1rem;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #1f1a1c;
+  background:
+    linear-gradient(180deg, rgba(37, 211, 102, 0.06), transparent 40%),
+    #fff;
+}
